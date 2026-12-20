@@ -81,6 +81,7 @@
     const stop = () => {
       if (image) {
         image.onload = image.onerror = null;
+        image.removeAttribute('src');
         image.remove();
         image = null;
       }
@@ -103,12 +104,13 @@
         button.setAttribute('aria-pressed', 'true');
         button.setAttribute('aria-label', '停止播放' + name);
         status.textContent = '停止播放';
-        button.prepend(image);
       };
       image.onerror = () => {
         stop();
         status.textContent = '加载失败 · 点击重试';
       };
+      // Let the browser paint the first decoded frame while the rest is still streaming.
+      button.prepend(image);
       image.src = original.href;
     });
     window.addEventListener('pagehide', stop);

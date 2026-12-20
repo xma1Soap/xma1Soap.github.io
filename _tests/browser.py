@@ -15,6 +15,8 @@ from urllib.parse import unquote, urlsplit
 
 from playwright.sync_api import sync_playwright
 
+# Minimal local fixture. The slow response delays the GIF trailer.
+PIXEL = base64.b64decode("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==")
 ROOT = Path(__file__).resolve().parents[1]
 TEMP = Path(tempfile.gettempdir()).resolve()
 errors = []
@@ -45,6 +47,20 @@ def serve(directory, requests):
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             rel = unquote(urlsplit(self.path).path.lstrip("/")) or "index.html"
+            if rel == "slow.gif":
+                self.send_response(200)
+                self.send_header("Content-Type", "image/gif")
+                self.end_headers()
+                try:
+                    self.wfile.write(PIXEL[:-1])
+                    comment = bytes([33, 254, 255]) + b"0" * 255 + b"\0"
+                    for _ in range(100):
+                        self.wfile.write(comment * 16)
+                        time.sleep(.05)
+                    self.wfile.write(PIXEL[-1:])
+                except OSError:
+                    pass  # The test cancels the stream after the first frame.
+                return
             path = (directory / rel).resolve()
             if directory not in path.parents or not path.is_file():
                 self.send_error(404)
@@ -288,7 +304,7 @@ def glossary_and_gifs(browser, root):
     def stub(route):
         gifs.append(route.request.url)
         # One transparent pixel suffices to exercise load/stop; no external files.
-        route.fulfill(content_type="image/gif", body=base64.b64decode("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="))
+        route.fulfill(content_type="image/gif", body=PIXEL)
     p.route("**/*.gif", stub)
     for page_name in ("patch-0.110.0.html", "patch-0.108.0.html", "patch-0.107.1.html"):
         gifs.clear()
@@ -304,6 +320,23 @@ def glossary_and_gifs(browser, root):
         assert box.locator("img").count() == 0
     p.context.close()
     print("PASS glossary lookup and on-demand animations", flush=True)
+
+
+def slow_image(browser, root):
+    p = open_page(browser, 390, 844, online_images=True)
+    p.goto(root + "patch-0.110.0.html")
+    p.locator(".gif-original").evaluate("(a, url) => a.href = url", root + "slow.gif")
+    button = p.locator(".gif-toggle")
+    button.click()
+    p.wait_for_function("""() => {
+        const img = document.querySelector('.gif.is-loading img');
+        return img && !img.complete && img.naturalWidth === 1;
+    }""")
+    with p.expect_event("requestfailed", predicate=lambda r: r.url.endswith("/slow.gif")):
+        button.click()
+    assert p.locator(".gif img").count() == 0
+    p.context.close()
+    print("PASS progressive loading and cancelling an unfinished transfer", flush=True)
 
 
 def resilience(browser, root, directory):
@@ -350,6 +383,7 @@ def main():
                 article(browser, root)
                 theme_and_motion(browser, root)
                 glossary_and_gifs(browser, root)
+                slow_image(browser, root)
                 resilience(browser, root, public)
                 assert not errors, errors
             finally:
