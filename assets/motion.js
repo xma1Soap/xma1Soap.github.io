@@ -1,7 +1,6 @@
 /* ==========================================================================
    xma1Soap · 交互反馈
-   1) 点击涟漪：pointerdown 时在被点元素内插入一个扩散圆
-   2) 站内跳转：先淡出再导航，并由 bfcache 返回时复位
+   点击涟漪：pointerdown 时在被点元素内插入一个扩散圆
    动效只有 transform / opacity，且尊重 prefers-reduced-motion。
    ========================================================================== */
 (function () {
@@ -42,45 +41,4 @@
     setTimeout(kill, 900);
   }, { passive: true });
 
-  /* ---------------- 站内跳转淡出 ---------------- */
-  var leaving = false;
-
-  function reset() {
-    leaving = false;
-    document.body.classList.remove('is-leaving');
-  }
-
-  document.addEventListener('click', function (e) {
-    if (leaving || e.defaultPrevented) return;
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (mqReduce.matches) return;
-
-    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-    if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
-
-    var url;
-    try {
-      url = new URL(a.getAttribute('href'), location.href);
-    } catch (err) {
-      return;
-    }
-    if (url.origin !== location.origin) return;
-    /* 同一页面的锚点交给平滑滚动，不走淡出 */
-    if (url.pathname === location.pathname && url.hash) return;
-
-    leaving = true;
-    document.body.classList.add('is-leaving');
-    setTimeout(function () { location.href = url.href; }, 120);
-    setTimeout(reset, 1600);
-  });
-
-  window.addEventListener('pageshow', function (e) {
-    if (e.persisted) reset();
-  });
-
-  if (mqReduce.addEventListener) {
-    mqReduce.addEventListener('change', function (e) {
-      if (e.matches) reset();
-    });
-  }
 })();

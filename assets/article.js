@@ -1,133 +1,116 @@
-/* ==========================================================================
-   xma1Soap · 文章页
-   主题切换 / 阅读进度 / 回到顶部。进度条只写 transform，读数缓存在 resize 时更新。
-   ========================================================================== */
+/* Reading controls shared by patch notes and the glossary. */
 (function () {
   'use strict';
 
-  var doc = document.documentElement;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---------------- 主题 ---------------- */
-  var themeBtn = document.getElementById('themeBtn');
-  var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
-  var busy = false;
-
-  function readChoice() {
-    try { return localStorage.getItem('soap-theme'); } catch (e) { return null; }
-  }
-  function applyTheme(t) {
-    doc.setAttribute('data-theme', t);
-    try { localStorage.setItem('soap-theme', t); } catch (e) {}
-  }
-
-  if (themeBtn) {
-    themeBtn.addEventListener('click', function () {
-      if (busy) return;
-      var next = doc.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      var r = themeBtn.getBoundingClientRect();
-      var cx = r.left + r.width / 2;
-      var cy = r.top + r.height / 2;
-      var far = Math.hypot(
-        Math.max(cx, window.innerWidth - cx),
-        Math.max(cy, window.innerHeight - cy)
-      );
-      doc.style.setProperty('--tx', cx + 'px');
-      doc.style.setProperty('--ty', cy + 'px');
-      doc.style.setProperty('--tr', Math.ceil(far) + 'px');
-
-      if (document.startViewTransition && !reduce) {
-        busy = true;
-        var vt = document.startViewTransition(function () { applyTheme(next); });
-        vt.finished.then(function () { busy = false; }, function () { busy = false; });
-      } else {
-        applyTheme(next);
-      }
-    });
-  }
-
-  if (mqDark.addEventListener) {
-    mqDark.addEventListener('change', function (e) {
-      if (!readChoice()) applyTheme(e.matches ? 'dark' : 'light');
-    });
-  }
-
-  /* ---------------- 进度条 + 回到顶部 ---------------- */
-  var bar = document.getElementById('readProgress');
-  var toTop = document.getElementById('toTop');
-  var maxScroll = 0;
-  var ticking = false;
-
-  function measure() {
-    var h = doc;
-    maxScroll = Math.max(0, h.scrollHeight - h.clientHeight);
-  }
+  const { reduce } = window.soap;
+  const bar = document.getElementById('readProgress');
+  const topButton = document.getElementById('toTop');
+  const doc = document.documentElement;
+  let scheduled = false;
+  let full = 0;
 
   function update() {
-    ticking = false;
-    var y = window.pageYOffset || doc.scrollTop || 0;
-    if (bar) {
-      var p = maxScroll > 0 ? y / maxScroll : 0;
-      if (p < 0) p = 0; else if (p > 1) p = 1;
-      bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
-      bar.classList.toggle('is-done', p > 0.995);
-    }
-    if (toTop) toTop.classList.toggle('is-on', y > 520);
+    scheduled = false;
+    const y = Math.max(0, scrollY);
+    const value = full > 0 ? Math.min(1, y / full) : 0;
+    bar.style.transform = 'scaleX(' + value.toFixed(4) + ')';
+    bar.classList.toggle('is-done', value > 0.995);
+    topButton.classList.toggle('is-on', y > 520);
+    topButton.toggleAttribute('inert', y <= 520);
   }
 
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(update);
+  function requestUpdate() {
+    if (!scheduled) requestAnimationFrame(update);
+    scheduled = true;
+  }
+
+  function measure() {
+    full = Math.max(0, doc.scrollHeight - doc.clientHeight);
+    requestUpdate();
   }
 
   measure();
-  update();
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () { measure(); update(); }, { passive: true });
-  window.addEventListener('load', function () { measure(); update(); });
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () { measure(); update(); });
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', measure, { passive: true });
+  window.addEventListener('pageshow', measure);
+  document.addEventListener('load', measure, true);
+  document.addEventListener('transitionend', e => {
+    if (e.propertyName === 'grid-template-rows') measure();
+  });
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
+  document.fonts?.ready.then(measure);
+  topButton.addEventListener('click', () => {
+    document.querySelector('.back').focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: reduce.matches ? 'instant' : 'smooth' });
+  });
+
+  // One set of links at every width. Only the mobile view can be folded.
+  const rail = document.getElementById('railMobile');
+  if (rail) {
+    const toggle = document.getElementById('railToggle');
+    const body = document.getElementById('railBody');
+    const mobile = matchMedia('(max-width: 1080px)');
+    const setOpen = open => {
+      rail.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      body.toggleAttribute('inert', mobile.matches && !open);
+      measure();
+    };
+    setOpen(false);
+    toggle.addEventListener('click', () => setOpen(!rail.classList.contains('is-open')));
+    mobile.addEventListener('change', () => setOpen(false));
+    body.addEventListener('click', e => {
+      if (mobile.matches && e.target.closest('a.rail-link') && !e.ctrlKey && !e.metaKey) setOpen(false);
+    });
+    rail.addEventListener('keydown', e => {
+      if (mobile.matches && e.key === 'Escape') { setOpen(false); toggle.focus(); }
+    });
+    const current = rail.querySelector('[aria-current="page"]');
+    if (current && !mobile.matches && current.offsetTop > rail.clientHeight - 45) {
+      rail.scrollTop = current.offsetTop - rail.clientHeight / 2;
+    }
   }
 
-  if (toTop) {
-    toTop.addEventListener('click', function () {
-      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  // Keep the URL out of img.src until an explicit click; stopping releases the animated image.
+  for (const box of document.querySelectorAll('.gif')) {
+    const button = box.querySelector('.gif-toggle');
+    const status = box.querySelector('.gif-status');
+    const original = box.querySelector('.gif-original');
+    const name = box.dataset.name;
+    let image;
+    const stop = () => {
+      if (image) {
+        image.onload = image.onerror = null;
+        image.remove();
+        image = null;
+      }
+      button.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-label', '播放' + name);
+      box.classList.remove('is-playing', 'is-loading');
+      status.textContent = '';
+    };
+    button.addEventListener('click', () => {
+      if (image) return stop();
+      image = new Image(Number(box.dataset.width), Number(box.dataset.height));
+      image.alt = name;
+      image.decoding = 'async';
+      box.classList.add('is-loading');
+      status.textContent = '加载中 · 点击取消';
+      button.setAttribute('aria-label', '取消加载' + name);
+      image.onload = () => {
+        box.classList.remove('is-loading');
+        box.classList.add('is-playing');
+        button.setAttribute('aria-pressed', 'true');
+        button.setAttribute('aria-label', '停止播放' + name);
+        status.textContent = '停止播放';
+        button.prepend(image);
+      };
+      image.onerror = () => {
+        stop();
+        status.textContent = '加载失败 · 点击重试';
+      };
+      image.src = original.href;
     });
-  }
-
-  /* 移动端目录：按钮展开，选完自动收起 */
-  var railMobile = document.getElementById('railMobile');
-  var railToggle = document.getElementById('railToggle');
-  if (railMobile && railToggle) {
-    railToggle.addEventListener('click', function () {
-      var open = railMobile.classList.toggle('is-open');
-      railToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    railMobile.addEventListener('click', function (e) {
-      var link = e.target.closest && e.target.closest('a.rail-link');
-      if (!link) return;
-      railMobile.classList.remove('is-open');
-      railToggle.setAttribute('aria-expanded', 'false');
-    });
-  }
-
-  /* 目录锚点：平滑滚动并补偿吸顶高度 */
-  var post = document.getElementById('post');
-  if (post) {
-    post.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a[href^="#"]');
-      if (!a) return;
-      var id = a.getAttribute('href').slice(1);
-      if (!id) return;
-      var target = document.getElementById(id);
-      if (!target) return;
-      e.preventDefault();
-      var head = document.querySelector('.site-head');
-      var offset = (head ? head.offsetHeight : 0) + 14;
-      var top = target.getBoundingClientRect().top + window.pageYOffset - offset;
-      window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
-      history.replaceState(null, '', '#' + id);
-    });
+    window.addEventListener('pagehide', stop);
   }
 })();

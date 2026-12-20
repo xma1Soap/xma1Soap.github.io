@@ -101,7 +101,7 @@ button { font: inherit; color: inherit; }
 img, svg { display: block; max-width: 100%; }
 
 /* 页面离开：轻淡出，不让跳转硬切 */
-body { transition: opacity 170ms var(--ease-soft); }
+body { transition: opacity 110ms var(--ease-soft); }
 body.is-leaving { opacity: 0; }
 
 /* 点击涟漪：只在脚本可用且未开启“减少动效”时插入 */
@@ -184,21 +184,6 @@ html[data-theme="dark"] .ico-moon { opacity: 0; transform: rotate(70deg) scale(0
 }
 a:hover .out { transform: translate(2px, -2px); }
 
-/* ---------- 点击涟漪（脚本插入 span.ripple） ---------- */
-.ripple {
-  position: absolute;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0;
-  transform: scale(0);
-  pointer-events: none;
-  animation: ripple-out 620ms var(--ease-soft) forwards;
-}
-@keyframes ripple-out {
-  from { transform: scale(0); opacity: 0.2; }
-  to { transform: scale(1); opacity: 0; }
-}
-
 /* 需要承载涟漪的元素：定位 + 裁切 */
 .chip,
 .sort-btn,
@@ -234,9 +219,10 @@ a:hover .out { transform: translate(2px, -2px); }
 .rail-link:active,
 .rail-toggle:active { transform: scale(0.97); }
 
-/* ---------- 页面离开：轻淡出，不硬切 ---------- */
-body { transition: opacity 170ms var(--ease-soft); }
-body.is-leaving { opacity: 0; }
+[hidden] { display: none !important; }
+.no-js .theme-btn, .no-js .to-top, .no-js .toolbar { display: none; }
+button:focus-visible, a:focus-visible { outline-offset: 3px; }
+mark { background: color-mix(in srgb, var(--honey) 43%, var(--paper-2)); color: var(--ink); border-radius: 3px; }
 
 /* 主题切换：圆形扩散 */
 ::view-transition-old(root),
@@ -256,7 +242,7 @@ body.is-leaving { opacity: 0; }
    进入页面时先把 body 压到 0，等脚本接管再淡入，避免新页面硬闪。
    背离场由 assets/transit.js 用 WAAPI 编排，这里只给落地状态。 */
 html.vt-in body { opacity: 0; }
-html.vt-in.vt-reveal body { opacity: 1; transition: opacity 300ms var(--ease-soft); }
+html.vt-in.vt-reveal body { opacity: 1; transition: opacity 245ms var(--ease-soft); }
 
 .vt-layer {
   position: fixed;
@@ -273,7 +259,7 @@ html.vt-in.vt-reveal body { opacity: 1; transition: opacity 300ms var(--ease-sof
   z-index: 2;
   background: var(--paper);
   opacity: 0;
-  transition: opacity 300ms var(--ease-soft);
+  transition: opacity 170ms var(--ease-soft);
   pointer-events: none;
 }
 .vt-layer.is-fill::after { opacity: 1; }
@@ -291,24 +277,24 @@ html.vt-in.vt-reveal body { opacity: 1; transition: opacity 300ms var(--ease-sof
   box-shadow: 0 26px 60px -34px var(--shadow-ink), 0 6px 16px -10px var(--shadow-ink);
   z-index: 1;
   transition:
-    transform 420ms cubic-bezier(0.16, 0.84, 0.28, 1),
-    border-radius 420ms var(--ease),
-    border-color 260ms var(--ease);
+    transform 235ms cubic-bezier(0.16, 0.84, 0.28, 1),
+    border-radius 235ms var(--ease),
+    border-color 145ms var(--ease);
   will-change: transform;
 }
 .vt-layer > .vt-sheet.is-fill {
   transition:
-    transform 300ms var(--ease),
-    border-radius 300ms var(--ease),
+    transform 170ms var(--ease),
+    border-radius 170ms var(--ease),
     border-color 260ms var(--ease),
-    background-color 260ms var(--ease);
+    background-color 145ms var(--ease);
   border-radius: 0;
   border-color: transparent;
   background: var(--paper);
 }
 /* 卡片里的文字先走，剩下一个纯色纸块去铺满
    特异性要高过 .card-ver 自己的 transition 声明，否则那块文字会瞬隐 */
-.vt-layer > .vt-sheet > * { transition: opacity 220ms var(--ease-soft); }
+.vt-layer > .vt-sheet > * { transition: opacity 120ms var(--ease-soft); }
 .vt-sheet.is-fading > * { opacity: 0; }
 /* 标题和版本号多留一拍，别让纸面变成空白再铺满 */
 .vt-sheet.is-fading > .card-ver,
@@ -325,7 +311,7 @@ html.vt-in.vt-reveal body { opacity: 1; transition: opacity 300ms var(--ease-sof
   border-radius: inherit;
   background: var(--paper);
   opacity: 0;
-  transition: opacity 320ms var(--ease-soft);
+  transition: opacity 165ms var(--ease-soft);
   pointer-events: none;
 }
 .vt-sheet.is-fill::after { opacity: 1; }
@@ -343,5 +329,6 @@ html.vt-in.vt-reveal body { opacity: 1; transition: opacity 300ms var(--ease-sof
     animation-duration: 0.001ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
   }
 }

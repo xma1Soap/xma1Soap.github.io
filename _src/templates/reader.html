@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block styles %}
+<link rel="stylesheet" href="{{ asset('article.css') }}">
+{% if post is not defined %}
+<link rel="stylesheet" href="{{ asset('glossary.css') }}">
+{% endif %}
+{% endblock %}
+{% block body %}
+<a class="skip" href="#post">跳到正文</a>
+<div class="read-progress" id="readProgress" aria-hidden="true"></div>
+<header class="site-head">
+  <div class="head-inner">
+    <a class="back" href="index.html#archive" aria-label="返回补丁列表">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>
+      <span class="lbl">返回列表</span>
+    </a>
+    <a class="brand" href="index.html"><i aria-hidden="true"></i>xma1Soap</a>
+    <div class="head-right">
+      {% if post is defined and post.game == "sts2" %}
+      <a class="gh" href="glossary.html">中英对照表</a>
+      {% else %}
+      <a class="gh" href="https://github.com/xma1Soap" target="_blank" rel="noopener">GitHub<span class="out" aria-hidden="true">↗</span></a>
+      {% endif %}
+      {% include 'theme.html' %}
+    </div>
+  </div>
+</header>
+{% block reader %}{% endblock %}
+<footer class="site-footer">
+  <div class="foot-inner">
+    <b>xma1Soap</b>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="index.html">返回首页</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="glossary.html">STS2 中英对照表</a>
+    <span class="foot-tail">译 · 星薄荷</span>
+  </div>
+</footer>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部" inert>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</button>
+{% endblock %}
+{% block scripts %}
+<script src="{{ asset('article.js') }}" defer></script>
+{% if post is not defined %}
+<script src="{{ asset('glossary.js') }}" defer></script>
+{% endif %}
+{% endblock %}

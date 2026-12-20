@@ -1,0 +1,11 @@
+<div class="gif" style="aspect-ratio: {{ w }}/{{ h }}" data-width="{{ w }}" data-height="{{ h }}" data-name="{{ label }}">
+  <button class="gif-toggle" type="button" aria-pressed="false" aria-label="播放{{ label }}">
+    <span class="gif-poster" aria-hidden="true">
+      <svg viewBox="0 0 52 52" width="52" height="52"><circle cx="26" cy="26" r="24"/><path d="M22 16L37 26 22 36Z"/></svg>
+      <b>{{ label }}</b>
+      <span>点击播放 · GIF{% if size %} · {{ size }}{% endif %}</span>
+    </span>
+    <span class="gif-status" role="status"></span>
+  </button>
+  <a class="gif-original" href="{{ url }}" target="_blank" rel="noopener noreferrer">查看原图 ↗</a>
+</div>

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block styles %}
+<link rel="stylesheet" href="{{ asset('site.css') }}">
+{% endblock %}
+{% block body %}
+<a class="skip" href="#archive">跳到存档</a>
+
+<header class="masthead">
+  <canvas id="glowField" class="glow-field" aria-hidden="true"></canvas>
+  <div class="masthead-inner">
+    <div class="topbar">
+      <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">xma1Soap</span>
+      </a>
+      <nav class="topnav" aria-label="主导航">
+        <a href="#archive">存档</a>
+        <a href="glossary.html">对照表</a>
+        <a href="#about">关于</a>
+        <a class="top-github" href="https://github.com/xma1Soap" target="_blank" rel="noopener">GitHub<span class="out" aria-hidden="true">↗</span></a>
+        {% include 'theme.html' %}
+      </nav>
+    </div>
+
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="kicker">
+          <span class="kicker-mark" aria-hidden="true"></span>
+          Patch notes · 中文翻译存档
+        </p>
+        <h1 class="title">
+          <span class="title-line">补丁说明，</span>
+          <span class="title-line"><span class="hl">一份不落</span><span class="title-tail">。</span></span>
+        </h1>
+        <p class="lede">《杀戮尖塔2》和《边缘世界》每次发更新，我把英文原文逐条对成中文放上来。从最新的版本往回排，翻完就存，存了能查。</p>
+      </div>
+
+      <div class="hero-deck" aria-hidden="true">
+        <div class="deck-card deck-a"><span>{{ posts[0].version }}</span></div>
+        <div class="deck-card deck-b"><span>{{ posts[posts|length // 2].version }}</span></div>
+        <div class="deck-card deck-c"><span>{{ posts[-1].version }}</span></div>
+      </div>
+    </div>
+
+    <dl class="stats">
+      <div class="stat">
+        <dt>存档</dt>
+        <dd><span class="num" id="statCount">{{ posts|length }}</span><span class="unit">篇</span></dd>
+      </div>
+      <div class="stat">
+        <dt>游戏</dt>
+        <dd><span class="num">{{ groups.values()|select|list|length }}</span><span class="unit">部</span></dd>
+      </div>
+      <div class="stat">
+        <dt>最新补丁日期</dt>
+        <dd><span class="num num-date">{{ posts[0].date|replace('-', '.') }}</span></dd>
+      </div>
+    </dl>
+  </div>
+</header>
+
+<main>
+  <section class="archive" id="archive">
+    <div class="archive-head">
+      <h2 class="section-title">存档</h2>
+      <p class="section-note" id="resultNote" role="status">{{ posts|length }} 篇</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/></svg>
+        <input id="searchInput" type="search" placeholder="搜版本、卡牌、角色或英文名" maxlength="100" aria-keyshortcuts="/" autocomplete="off" spellcheck="false" aria-label="搜索补丁">
+        <kbd class="search-key" aria-hidden="true">/</kbd>
+        <button class="search-clear" id="searchClear" type="button" aria-label="清空搜索" hidden>×</button>
+      </div>
+      <div class="filters" role="group" aria-label="按游戏筛选">
+        <span class="filter-pill" aria-hidden="true"></span>
+        <button class="chip is-on" type="button" data-filter="all" aria-pressed="true">全部<em>{{ posts|length }}</em></button>
+        {% for game, group in groups.items() if group %}
+        <button class="chip" type="button" data-filter="{{ game }}" aria-pressed="false">{{ games[game].name }}<em>{{ group|length }}</em></button>
+        {% endfor %}
+      </div>
+      <button class="sort-btn" id="sortBtn" type="button" data-dir="desc" aria-label="当前从新到旧，切换为从旧到新">
+        <span class="sort-label">新→旧</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>
+      </button>
+    </div>
+
+    <div class="search-meta" id="searchMeta" hidden>
+      <span id="searchHint" aria-live="polite"></span>
+      <button id="retrySearch" type="button" hidden>重新加载全文</button>
+      <button id="copySearch" type="button">复制检索链接</button>
+    </div>
+    <div class="grid" id="grid" data-index="{{ asset('archive.js') }}">
+      {% for p in posts %}
+      <div class="record">
+        <a class="card" href="{{ p.file }}" data-game="{{ p.game }}" data-alias="{{ games[p.game].aliases }}" data-key="{{ p.keywords }}" data-date="{{ p.date }}" data-ver="{{ p.sortVersion }}">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game{% if p.game == 'rim' %} tag-rim{% endif %}">{{ games[p.game].name }}</span>
+            <span class="tag{% if p.tag == '重大更新' %} tag-hot{% endif %}">{{ p.tag }}</span>
+          </div>
+          <p class="card-ver">{{ p.version }}</p>
+          <h3 class="card-title">{{ p.title }}</h3>
+          <p class="card-desc">{{ p.summary }}</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="{{ p.date }}">{{ p.date }}</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+
+    <p class="empty" id="empty" hidden>
+      这一组里翻不到东西。<button class="empty-reset" id="emptyReset" type="button">清掉筛选</button>
+    </p>
+  </section>
+
+  <section class="about" id="about">
+    <div class="about-inner">
+      <h2 class="section-title">关于</h2>
+      <div class="about-body">
+        <p>这里收着《杀戮尖塔2》和《边缘世界》的更新日志中文版。游戏发一次更新，我就把英文日志逐条对成中文放上来，按发布日期排好，方便自己回头看，也方便别人查某一版到底改了什么。</p>
+        <p>译法上尽量贴近官方用词，卡名、遗物名、状态名沿用游戏里的叫法。哪里翻得别扭，欢迎到 <a href="https://github.com/xma1Soap/xma1Soap.github.io/issues" target="_blank" rel="noopener">GitHub</a> 上告诉我。</p>
+      </div>
+      <ul class="about-links">
+        <li><a href="https://github.com/xma1Soap" target="_blank" rel="noopener">GitHub<span class="out" aria-hidden="true">↗</span></a></li>
+        <li><a href="glossary.html">STS2 中英对照表</a></li>
+        <li><a href="{{ glossary }}" download>下载 Markdown 原文</a></li>
+        <li><a href="https://xma1soap.github.io/destiny-start/" target="_blank" rel="noopener">Destiny Start<span class="out" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span class="footer-brand">xma1Soap</span>
+    <span class="footer-sep" aria-hidden="true">/</span>
+    <span>补丁翻译存档</span>
+    <span class="footer-sep" aria-hidden="true">/</span>
+    <span>{{ posts[0].date[:4] }}</span>
+    <span class="footer-tail">静态 HTML，没有框架</span>
+  </div>
+</footer>
+{% endblock %}
+{% block scripts %}
+<script src="{{ asset('app.js') }}" defer></script>
+<script src="{{ asset('ambient.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="no-js" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ canonical }}">
+<meta name="theme-color" content="#f6f0e2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141110" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="{{ 'article' if post is defined else 'website' }}">
+<meta property="og:site_name" content="xma1Soap">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E2542C'/%3E%3Cpath d='M18 18l28 28M46 18L18 46' stroke='%23FFF6E6' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+(function () {
+  var doc = document.documentElement;
+  doc.classList.remove('no-js');
+  var theme;
+  try { theme = localStorage.getItem('soap-theme'); } catch (e) {}
+  if (theme !== 'light' && theme !== 'dark') {
+    theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  doc.setAttribute('data-theme', theme);
+  try {
+    var entry = JSON.parse(sessionStorage.getItem('soap-vt'));
+    if (!entry || entry.to !== location.pathname + location.search || Date.now() - entry.t > 6000) return;
+    if (!entry.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    doc.classList.add('vt-in', entry.dir === 'home' ? 'vt-enter-home' : 'vt-enter-post');
+    setTimeout(function () { doc.classList.remove('vt-in', 'vt-reveal'); }, 1400);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="{{ asset('tokens.css') }}">
+{% block styles %}{% endblock %}
+</head>
+<body>
+{% block body %}{% endblock %}
+<script src="{{ asset('common.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+<script src="{{ asset('motion.js') }}" defer></script>
+<script src="{{ asset('transit.js') }}" defer></script>
+</body>
+</html>

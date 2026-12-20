@@ -3,81 +3,62 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>0.106.0 beta更新 · xma1Soap</title>
-<meta name="description" content="杀戮尖塔2 v0.106.0 完整汉化更新日志">
-<meta name="theme-color" content="#F6F0E2" media="(prefers-color-scheme: light)">
+<title>杀戮尖塔2 0.106.0 beta更新 · xma1Soap</title>
+<meta name="description" content="一版以敌人为主的平衡。感染棱柱重做，鬼祟珊瑚群继续调，新 Boss 永世沙漏也动了。">
+<link rel="canonical" href="https://xma1soap.github.io/patch-0.106.html">
+<meta name="theme-color" content="#f6f0e2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141110" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="xma1Soap">
-<meta property="og:title" content="0.106.0 beta更新 · xma1Soap">
-<meta property="og:description" content="杀戮尖塔2 v0.106.0 完整汉化更新日志">
+<meta property="og:title" content="杀戮尖塔2 0.106.0 beta更新 · xma1Soap">
+<meta property="og:description" content="一版以敌人为主的平衡。感染棱柱重做，鬼祟珊瑚群继续调，新 Boss 永世沙漏也动了。">
+<meta property="og:url" content="https://xma1soap.github.io/patch-0.106.html">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E2542C'/%3E%3Cpath d='M18 18l28 28M46 18L18 46' stroke='%23FFF6E6' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>
-  (function () {
-    var d = document.documentElement;
-    d.classList.remove('no-js');
-    var t = null;
-    try { t = localStorage.getItem('soap-theme'); } catch (e) {}
-    if (t !== 'light' && t !== 'dark') {
-      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    d.setAttribute('data-theme', t);
-  })();
+(function () {
+  var doc = document.documentElement;
+  doc.classList.remove('no-js');
+  var theme;
+  try { theme = localStorage.getItem('soap-theme'); } catch (e) {}
+  if (theme !== 'light' && theme !== 'dark') {
+    theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  doc.setAttribute('data-theme', theme);
+  try {
+    var entry = JSON.parse(sessionStorage.getItem('soap-vt'));
+    if (!entry || entry.to !== location.pathname + location.search || Date.now() - entry.t > 6000) return;
+    if (!entry.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    doc.classList.add('vt-in', entry.dir === 'home' ? 'vt-enter-home' : 'vt-enter-post');
+    setTimeout(function () { doc.classList.remove('vt-in', 'vt-reveal'); }, 1400);
+  } catch (e) {}
+})();
 </script>
-<script>
-  (function () {
-    var d = document.documentElement;
-    try {
-      var raw = sessionStorage.getItem('soap-vt');
-      if (!raw) return;
-      var s = JSON.parse(raw);
-      if (!s || typeof s.t !== 'number' || Date.now() - s.t > 5000) {
-        sessionStorage.removeItem('soap-vt');
-        return;
-      }
-      var path = location.pathname;
-      var home = /(^|\/)index\.html$/.test(path) || /\/$/.test(path);
-      if ((s.dir === 'home') !== home) { sessionStorage.removeItem('soap-vt'); return; }
-      d.classList.add('vt-in');
-      d.classList.add(s.dir === 'home' ? 'vt-enter-home' : 'vt-enter-post');
-    } catch (e) {}
-    setTimeout(function () {
-      if (!window.__soapVTReady) d.classList.remove('vt-in', 'vt-reveal');
-    }, 1600);
-  })();
-</script>
-<style>
-  html.vt-enter-home,html.vt-enter-post{background:#f6f0e2}
-  html[data-theme="dark"].vt-enter-home,html[data-theme="dark"].vt-enter-post{background:#141110}
-  html.vt-in.vt-enter-home body,html.vt-in.vt-enter-post body{opacity:0}
-</style>
-<link rel="stylesheet" href="assets/tokens.css">
-<link rel="stylesheet" href="assets/article.css">
+<link rel="stylesheet" href="assets/tokens.css?v=0e97231574">
+<link rel="stylesheet" href="assets/article.css?v=0b1628ac11">
 </head>
 <body>
 <a class="skip" href="#post">跳到正文</a>
 <div class="read-progress" id="readProgress" aria-hidden="true"></div>
-
 <header class="site-head">
   <div class="head-inner">
-    <a class="back" href="index.html">
+    <a class="back" href="index.html#archive" aria-label="返回补丁列表">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>
-      <span class="lbl">全部补丁</span>
+      <span class="lbl">返回列表</span>
     </a>
     <a class="brand" href="index.html"><i aria-hidden="true"></i>xma1Soap</a>
     <div class="head-right">
-      <a class="gh" href="https://github.com/xma1Soap" target="_blank" rel="noopener">GitHub<span class="out" aria-hidden="true">↗</span></a>
-      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换明暗主题">
-        <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></svg>
-        <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.8 6.8 0 0 0 10.6 10.6Z"/></svg>
-      </button>
+      <a class="gh" href="glossary.html">中英对照表</a>
+<button class="theme-btn" id="themeBtn" type="button" aria-label="切换明暗主题">
+  <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></svg>
+  <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.8 6.8 0 0 0 10.6 10.6Z"/></svg>
+</button>
     </div>
   </div>
 </header>
-
 <main class="post-shell">
-  <div class="rail-mobile" id="railMobile">
+  <aside class="rail" id="railMobile" aria-label="按游戏查看全部补丁">
+    <p class="rail-title">全部补丁<b>26</b></p>
     <button class="rail-toggle" type="button" id="railToggle" aria-expanded="false" aria-controls="railBody">
       <span class="rail-toggle-label">全部补丁</span>
       <em>26 篇</em>
@@ -86,186 +67,292 @@
     <div class="rail-body" id="railBody">
       <div class="rail-inner">
         <div class="rail-scroll">
-<div class="rail-group">
-<p class="rail-group-title">杀戮尖塔2</p>
-<a class="rail-link" href="patch-0.110.0.html"><em>0.110.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.109.1.html"><em>0.109.1</em><span>beta 热修</span></a>
-<a class="rail-link" href="patch-0.109.0.html"><em>0.109.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.108.0.html"><em>0.108.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.107.1.html"><em>0.107.1</em><span>第二次主线大更新</span></a>
-<a class="rail-link" href="patch-0.107.0.html"><em>0.107.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-bugfix-0530.html"><em>5 月汇总</em><span>Bug 修复合集</span></a>
-<a class="rail-link" href="patch-0.106.1.html"><em>0.106.1</em><span>小更新</span></a>
-<a class="rail-link" href="patch-bugfix-0523.html"><em>0.106.1</em><span>Bug 修复</span></a>
-<a class="rail-link is-current" href="patch-0.106.html" aria-current="page"><em>0.106.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.105.1.html"><em>0.105.1</em><span>beta 热修</span></a>
-<a class="rail-link" href="patch-0.105.0.html"><em>0.105.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.104.0.html"><em>0.104.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.103.2.html"><em>0.103.2</em><span>第一次主线大更新</span></a>
-<a class="rail-link" href="patch-0.103.1.html"><em>0.103.1</em><span>beta 热修</span></a>
-<a class="rail-link" href="patch-0.103.0.html"><em>0.103.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.102.0.html"><em>0.102.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.101.0.html"><em>0.101.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.100.0.html"><em>0.100.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.99.1.html"><em>0.99.1</em><span>主线更新</span></a>
-<a class="rail-link" href="patch-0.99.1-beta-hotfix.html"><em>0.99.1 beta</em><span>beta 热修</span></a>
-<a class="rail-link" href="patch-0.99.html"><em>0.99</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.98.3.html"><em>0.98.3</em><span>热修</span></a>
-<a class="rail-link" href="patch-0.98.2.html"><em>0.98.2</em><span>热修</span></a>
-<a class="rail-link" href="patch-0.98.1.html"><em>0.98.1</em><span>热修</span></a>
-</div>
-<div class="rail-group">
-<p class="rail-group-title">边缘世界</p>
-<a class="rail-link" href="rimworld-1.6.4850.html"><em>1.6.4850</em><span>边缘世界更新</span></a>
-</div>
+          <div class="rail-group">
+            <p class="rail-group-title">杀戮尖塔2</p>
+            <a class="rail-link" href="patch-0.110.0.html"><em>0.110.0</em><span>beta 更新</span></a>
+            <a class="rail-link" href="patch-0.109.1.html"><em>0.109.1</em><span>beta 热修</span></a>
+            <a class="rail-link" href="patch-0.109.0.html"><em>0.109.0</em><span>beta 更新</span></a>
+            <a class="rail-link" href="patch-0.108.0.html"><em>0.108.0</em><span>beta 更新</span></a>
+            <a class="rail-link" href="patch-0.107.1.html"><em>0.107.1</em><span>第二次主线大更新</span></a>
+            <a class="rail-link" href="patch-0.107.0.html"><em>0.107.0</em><span>beta 更新</span></a>
+            <a class="rail-link" href="patch-bugfix-0530.html"><em>5 月汇总</em><span>Bug 修复合集</span></a>
+            <a class="rail-link" href="patch-0.106.1.html"><em>0.106.1</em><span>小更新</span></a>
+            <a class="rail-link" href="patch-bugfix-0523.html"><em>0.106.1</em><span>Bug 修复</span></a>
+            <a class="rail-link is-current" href="patch-0.106.html" aria-current="page"><em>0.106.0</em><span>beta 更新</span></a>
+            <a class="rail-link" href="patch-0.105.1.html"><em>0.105.1</em><span>beta 热修</span></a>
+            <a class="rail-link" href="patch-0.105.0.html"><em>0.105.0</em><span>beta 更新</span></a>
+            <a class="rail-link" href="patch-0.104.0.html"><em>0.104.0</em><span>beta 更新</span></a>
+            <a class="rail-link" href="patch-0.103.2.html"><em>0.103.2</em><span>第一次主线大更新</span></a>
+            <a class="rail-link" href="patch-0.103.1.html"><em>0.103.1</em><span>beta 热修</span></a>
+            <a class="rail-link" href="patch-0.103.0.html"><em>0.103.0</em><span>beta 更新</span></a>
+            <a class="rail-link" href="patch-0.102.0.html"><em>0.102.0</em><span>beta 更新</span></a>
+            <a class="rail-link" href="patch-0.101.0.html"><em>0.101.0</em><span>beta 更新</span></a>
+            <a class="rail-link" href="patch-0.100.0.html"><em>0.100.0</em><span>beta 更新</span></a>
+            <a class="rail-link" href="patch-0.99.1.html"><em>0.99.1</em><span>主线更新</span></a>
+            <a class="rail-link" href="patch-0.99.1-beta-hotfix.html"><em>0.99.1 beta</em><span>beta 热修</span></a>
+            <a class="rail-link" href="patch-0.99.html"><em>0.99</em><span>beta 更新</span></a>
+            <a class="rail-link" href="patch-0.98.3.html"><em>0.98.3</em><span>热修</span></a>
+            <a class="rail-link" href="patch-0.98.2.html"><em>0.98.2</em><span>热修</span></a>
+            <a class="rail-link" href="patch-0.98.1.html"><em>0.98.1</em><span>热修</span></a>
+          </div>
+          <div class="rail-group">
+            <p class="rail-group-title">边缘世界</p>
+            <a class="rail-link" href="rimworld-1.6.4850.html"><em>1.6.4850</em><span>边缘世界更新</span></a>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-
-  <aside class="rail">
-    <p class="rail-title">全部补丁<b>26</b></p>
-<div class="rail-group">
-<p class="rail-group-title">杀戮尖塔2</p>
-<a class="rail-link" href="patch-0.110.0.html"><em>0.110.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.109.1.html"><em>0.109.1</em><span>beta 热修</span></a>
-<a class="rail-link" href="patch-0.109.0.html"><em>0.109.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.108.0.html"><em>0.108.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.107.1.html"><em>0.107.1</em><span>第二次主线大更新</span></a>
-<a class="rail-link" href="patch-0.107.0.html"><em>0.107.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-bugfix-0530.html"><em>5 月汇总</em><span>Bug 修复合集</span></a>
-<a class="rail-link" href="patch-0.106.1.html"><em>0.106.1</em><span>小更新</span></a>
-<a class="rail-link" href="patch-bugfix-0523.html"><em>0.106.1</em><span>Bug 修复</span></a>
-<a class="rail-link is-current" href="patch-0.106.html" aria-current="page"><em>0.106.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.105.1.html"><em>0.105.1</em><span>beta 热修</span></a>
-<a class="rail-link" href="patch-0.105.0.html"><em>0.105.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.104.0.html"><em>0.104.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.103.2.html"><em>0.103.2</em><span>第一次主线大更新</span></a>
-<a class="rail-link" href="patch-0.103.1.html"><em>0.103.1</em><span>beta 热修</span></a>
-<a class="rail-link" href="patch-0.103.0.html"><em>0.103.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.102.0.html"><em>0.102.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.101.0.html"><em>0.101.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.100.0.html"><em>0.100.0</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.99.1.html"><em>0.99.1</em><span>主线更新</span></a>
-<a class="rail-link" href="patch-0.99.1-beta-hotfix.html"><em>0.99.1 beta</em><span>beta 热修</span></a>
-<a class="rail-link" href="patch-0.99.html"><em>0.99</em><span>beta 更新</span></a>
-<a class="rail-link" href="patch-0.98.3.html"><em>0.98.3</em><span>热修</span></a>
-<a class="rail-link" href="patch-0.98.2.html"><em>0.98.2</em><span>热修</span></a>
-<a class="rail-link" href="patch-0.98.1.html"><em>0.98.1</em><span>热修</span></a>
-</div>
-<div class="rail-group">
-<p class="rail-group-title">边缘世界</p>
-<a class="rail-link" href="rimworld-1.6.4850.html"><em>1.6.4850</em><span>边缘世界更新</span></a>
-</div>
   </aside>
-
-  <article class="post" id="post">
-<article class="article"><section class="hero"><div class="hero-tag">Slay the Spire 2</div><h1>0.106.0 beta更新</h1><p class="subtitle">beta更新</p><div class="meta"><span>2026-05-22</span><span>·</span><span>翻译 · 星薄荷</span></div></section><div class="intro">又到了新一期的 Beta 补丁时间！本次更新主要聚焦于敌人的平衡调整，包括重做感染棱柱、对鬼祟珊瑚群进行更多调整，以及对新 BOSS 永世沙漏的一些改动。</div>
-<div class="toc"><div class="toc-title">目录</div><ul class="toc-list"><li><a href="#content">内容与平衡性</a></li><li><a href="#art">美术</a></li><li><a href="#ui">界面与体验</a></li><li><a href="#audio">音频</a></li><li><a href="#writing">文本</a></li><li><a href="#bugfix">Bug 修复</a></li></ul></div>
+  <article class="post" id="post" data-file="patch-0.106.html" data-game="sts2">
+    <section class="hero">
+      <div class="hero-tag">Slay the Spire 2</div>
+      <h1>0.106.0 beta更新</h1>
+      <p class="subtitle">beta更新</p>
+      <div class="meta"><time datetime="2026-05-22">2026-05-22</time><span>·</span><span>翻译 · 星薄荷</span></div>
+    </section>
+    <div class="intro" id="r-133183bc7e">又到了新一期的 Beta 补丁时间！本次更新主要聚焦于敌人的平衡调整，包括重做感染棱柱、对鬼祟珊瑚群进行更多调整，以及对新 BOSS 永世沙漏的一些改动。</div>
+<nav aria-label="本文目录" class="toc">
+<div class="toc-title">目录</div>
+<ul class="toc-list">
+<li><a href="#content">内容与平衡性</a></li>
+<li><a href="#art">美术</a></li>
+<li><a href="#ui">界面与体验</a></li>
+<li><a href="#audio">音频</a></li>
+<li><a href="#writing">文本</a></li>
+<li><a href="#bugfix">Bug 修复</a></li>
+</ul>
+</nav>
 <h2 id="content">内容与平衡性</h2>
-<h3>通用</h3>
-<ul><li>如果一名敌人带有易伤，且玩家通过佩尔之眼遗物获得额外回合，敌人的易伤层数将不再在玩家的额外回合开始前减少<ul><li>此改动同样适用于其他在敌人回合结束时减少层数的状态（脆弱、无实体、虚弱等）</li></ul></li></ul>
-<h3>先古之民</h3>
-<ul><li><span class="tag-change">调整</span> <strong>涅奥的卷轴箱</strong> 与 <strong>华美发束</strong> 遗物：互换了负面效果与所属卡池</li></ul>
-<h3>铁甲战士</h3>
+<h3 id="r-835b700e02">通用</h3>
 <ul>
-<li><span class="tag-buff">增强</span> <strong>战鼓</strong>：消耗时获得的能量现在会正确受到重复打出以及药水复制等效果的影响</li>
-<li><span class="tag-buff">增强</span> <strong>彼岸咆哮</strong>：触发时机从回合开始时移至回合结束时</li>
-<li><span class="tag-buff">增强</span> <strong>巩固</strong>：现在可以从灵动等附魔中获得额外格挡</li>
-<li><span class="tag-buff">增强</span> <strong>无情猛攻</strong>：伤害从 12(18) 提升至 14(20)</li>
+<li id="r-cb80897301">如果一名敌人带有易伤，且玩家通过佩尔之眼遗物获得额外回合，敌人的易伤层数将不再在玩家的额外回合开始前减少
+<ul>
+<li id="r-fdadbcc3ff">此改动同样适用于其他在敌人回合结束时减少层数的状态（脆弱、无实体、虚弱等）</li>
+</ul></li>
 </ul>
-<h3>静默猎手</h3>
+<h3 id="r-f7a1cbf43c">先古之民</h3>
 <ul>
-<li><span class="tag-rework">重做</span> <strong>跟进</strong> 并更名：<ul><li>稀有度从普通提升至罕见</li><li>卡牌名称变更为 <strong>惊骇</strong></li></ul></li>
-<li><span class="tag-change">调整</span> <strong>猎杀者</strong>：稀有度从罕见降低至普通</li>
-<li><span class="tag-buff">增强</span> <strong>猛扑</strong>：伤害从 12(18) 提升至 14(20)</li>
+<li id="r-999e0ffecd"><span class="tag-change">调整</span> <strong>涅奥的卷轴箱</strong> 与 <strong>华美发束</strong> 遗物：互换了负面效果与所属卡池</li>
 </ul>
-<h3>储君</h3>
+<h3 id="r-b9b6b9c6de">铁甲战士</h3>
 <ul>
-<li><span class="tag-buff">增强</span> <strong>熔炉</strong>：锻造层数从 4(6) 提升至 5(7)</li>
-<li><span class="tag-nerf">削弱</span> <strong>仆从捐躯</strong>：格挡从 9(12) 降低至 8(11)</li>
-<li><span class="tag-change">调整</span> <strong>封印王座</strong>：升级效果从固有改为能量费用降低 1 点</li>
+<li id="r-00be2de0c5"><span class="tag-buff">增强</span> <strong>战鼓</strong>：消耗时获得的能量现在会正确受到重复打出以及药水复制等效果的影响</li>
+<li id="r-d97e50c257"><span class="tag-buff">增强</span> <strong>彼岸咆哮</strong>：触发时机从回合开始时移至回合结束时</li>
+<li id="r-ca1b4674ea"><span class="tag-buff">增强</span> <strong>巩固</strong>：现在可以从灵动等附魔中获得额外格挡</li>
+<li id="r-f85e61a09d"><span class="tag-buff">增强</span> <strong>无情猛攻</strong>：伤害从 12(18) 提升至 14(20)</li>
 </ul>
-<h3>亡灵契约师</h3>
+<h3 id="r-babd8b5573">静默猎手</h3>
 <ul>
-<li><span class="tag-buff">增强</span> <strong>死亡行军</strong>：额外伤害从 3(4) 提升至 4(6)</li>
-<li><span class="tag-nerf">削弱</span> <strong>摧残</strong>：减益持续时间从 3(4) 回合降低至 2(3) 回合</li>
+<li id="r-64993dce2a"><span class="tag-rework">重做</span> <strong>跟进</strong> 并更名：
+<ul>
+<li id="r-6d4d13f4c2">稀有度从普通提升至罕见</li>
+<li id="r-53e58cc1b8">卡牌名称变更为 <strong>惊骇</strong></li>
+</ul></li>
+<li id="r-221d0849fc"><span class="tag-change">调整</span> <strong>猎杀者</strong>：稀有度从罕见降低至普通</li>
+<li id="r-616978f561"><span class="tag-buff">增强</span> <strong>猛扑</strong>：伤害从 12(18) 提升至 14(20)</li>
 </ul>
-<h3>故障机器人</h3>
+<h3 id="r-617984f10a">储君</h3>
 <ul>
-<li><span class="tag-change">调整</span> <strong>聚变</strong>：<ul><li>能量费用从 2(1) 降低至 1</li><li>现在带消耗词条，升级后移除消耗</li></ul></li>
-<li><span class="tag-buff">增强</span> <strong>人工合成</strong>：伤害从 12(18) 提升至 14(20)</li>
-<li><span class="tag-nerf">削弱</span> <strong>打碎</strong>：伤害从 11(15) 降低至 7(11)</li>
+<li id="r-f45e8b2075"><span class="tag-buff">增强</span> <strong>熔炉</strong>：锻造层数从 4(6) 提升至 5(7)</li>
+<li id="r-d7026857b5"><span class="tag-nerf">削弱</span> <strong>仆从捐躯</strong>：格挡从 9(12) 降低至 8(11)</li>
+<li id="r-78c0b7d0cc"><span class="tag-change">调整</span> <strong>封印王座</strong>：升级效果从固有改为能量费用降低 1 点</li>
 </ul>
-<h3>无色卡牌</h3>
-<ul><li><span class="tag-nerf">削弱</span> <strong>勒紧</strong>：额外格挡从 5(7) 降低至 4(6)</li></ul>
-<h3>药水与遗物</h3>
-<ul><li><span class="tag-buff">增强</span> <strong>干瘪之手</strong>：现在在选择卡牌时会采用对玩家更有利的优先级</li></ul>
-<h3>敌人</h3>
+<h3 id="r-8fa312438f">亡灵契约师</h3>
 <ul>
-<li><span class="tag-rework">重做</span> <strong>感染棱柱</strong></li>
-<li><span class="tag-change">调整</span> <strong>永世沙漏</strong>：<ul><li>调整了招式列表</li><li>重做了凋萎状态与凋萎领域能力</li></ul></li>
-<li><span class="tag-change">调整</span> <strong>幽灵船</strong>：移除了冲撞招式，现在改为横扫与踩踏交替（纠缠后始终以横扫起手）</li>
-<li><span class="tag-change">调整</span> <strong>拳击构装体</strong>：<ul><li>出招顺序调整：现在快拳先出，随后接重拳</li><li>预备招式现在改为接快拳</li><li>现在施加脆弱而非虚弱</li></ul></li>
-<li><span class="tag-change">调整</span> <strong>鬼祟珊瑚群</strong>：<ul><li>生命值从 70(75) 提升至 75(80)</li><li>硬化外壳层数从 15 提升至 20</li><li>移除了粉碎招式，第 1、2 回合改为使用对焦</li><li>不再获得格挡</li></ul></li>
+<li id="r-dd2e5c3084"><span class="tag-buff">增强</span> <strong>死亡行军</strong>：额外伤害从 3(4) 提升至 4(6)</li>
+<li id="r-21f64e3274"><span class="tag-nerf">削弱</span> <strong>摧残</strong>：减益持续时间从 3(4) 回合降低至 2(3) 回合</li>
+</ul>
+<h3 id="r-ee1e05e617">故障机器人</h3>
+<ul>
+<li id="r-7b2cc1f0f1"><span class="tag-change">调整</span> <strong>聚变</strong>：
+<ul>
+<li id="r-8f87ab5904">能量费用从 2(1) 降低至 1</li>
+<li id="r-34d79f6798">现在带消耗词条，升级后移除消耗</li>
+</ul></li>
+<li id="r-ac051fe184"><span class="tag-buff">增强</span> <strong>人工合成</strong>：伤害从 12(18) 提升至 14(20)</li>
+<li id="r-aa9a175ce5"><span class="tag-nerf">削弱</span> <strong>打碎</strong>：伤害从 11(15) 降低至 7(11)</li>
+</ul>
+<h3 id="r-9ff57c97cf">无色卡牌</h3>
+<ul>
+<li id="r-67a419c7df"><span class="tag-nerf">削弱</span> <strong>勒紧</strong>：额外格挡从 5(7) 降低至 4(6)</li>
+</ul>
+<h3 id="r-e04da842e4">药水与遗物</h3>
+<ul>
+<li id="r-a893a3965a"><span class="tag-buff">增强</span> <strong>干瘪之手</strong>：现在在选择卡牌时会采用对玩家更有利的优先级</li>
+</ul>
+<h3 id="r-40a2cbbcce">敌人</h3>
+<ul>
+<li id="r-5dd9cbed5f"><span class="tag-rework">重做</span> <strong>感染棱柱</strong></li>
+<li id="r-b45f303c8f"><span class="tag-change">调整</span> <strong>永世沙漏</strong>：
+<ul>
+<li id="r-53d93fa183">调整了招式列表</li>
+<li id="r-f6da2b4cdd">重做了凋萎状态与凋萎领域能力</li>
+</ul></li>
+<li id="r-f067361e4f"><span class="tag-change">调整</span> <strong>幽灵船</strong>：移除了冲撞招式，现在改为横扫与踩踏交替（纠缠后始终以横扫起手）</li>
+<li id="r-fad36a2fea"><span class="tag-change">调整</span> <strong>拳击构装体</strong>：
+<ul>
+<li id="r-5ac0102c7a">出招顺序调整：现在快拳先出，随后接重拳</li>
+<li id="r-b0b2f20c2b">预备招式现在改为接快拳</li>
+<li id="r-7922f468b1">现在施加脆弱而非虚弱</li>
+</ul></li>
+<li id="r-86659fc22c"><span class="tag-change">调整</span> <strong>鬼祟珊瑚群</strong>：
+<ul>
+<li id="r-48dbe122cd">生命值从 70(75) 提升至 75(80)</li>
+<li id="r-ea56eef59a">硬化外壳层数从 15 提升至 20</li>
+<li id="r-388bcf499b">移除了粉碎招式，第 1、2 回合改为使用对焦</li>
+<li id="r-e8a2b28904">不再获得格挡</li>
+</ul></li>
 </ul>
 <h2 id="art">美术</h2>
-<ul><li>新增了铁甲战士的重击动画</li><li>新增了亡灵契约师的施法动画</li><li>新增了储君的君王之剑动画</li><li>为以下事件新增了纪元画作：启动中、鲜汤、用毒者、涂鸦、平静</li><li>更新了以下事件的纪元画作：喂喂！、友谊</li><li>新增了以下敌人的恐惧模式替换美术：化石追踪者、幽灵船、鬼祟珊瑚群、胧光怪、树枝史莱姆（中）</li></ul>
+<ul>
+<li id="r-7011e8db91">新增了铁甲战士的重击动画</li>
+<li id="r-b6233d261a">新增了亡灵契约师的施法动画</li>
+<li id="r-88708f1769">新增了储君的君王之剑动画</li>
+<li id="r-4f7b7a9fed">为以下事件新增了纪元画作：启动中、鲜汤、用毒者、涂鸦、平静</li>
+<li id="r-210d010bec">更新了以下事件的纪元画作：喂喂！、友谊</li>
+<li id="r-653399a4c7">新增了以下敌人的恐惧模式替换美术：化石追踪者、幽灵船、鬼祟珊瑚群、胧光怪、树枝史莱姆（中）</li>
+</ul>
 <h2 id="ui">界面与体验</h2>
-<ul><li>优化了多尼斯异鸟的交互体验<ul><li>领地能力的悬停提示现在会提到多尼斯异鸟</li><li>悬停在多尼斯异鸟身上时同时显示力量的悬停提示</li></ul></li><li>更新了永世沙漏的 BOSS 节点图标</li><li>以下敌人现已加入怪物图鉴：帝皇蟹的钳臂、残杀千足虫、寄生惧魔</li><li>为排行榜新增了全局排名分页器，并调整了箭头位置</li><li>游戏结束界面的排行榜位置上移，为切换按钮腾出空间</li><li>现在可以在排行榜中查看自己分数附近的其他玩家分数</li><li>为顶栏的修改器图标添加了手柄导航支持</li></ul>
+<ul>
+<li id="r-e10313e10a">优化了多尼斯异鸟的交互体验
+<ul>
+<li id="r-7340f196a3">领地能力的悬停提示现在会提到多尼斯异鸟</li>
+<li id="r-24ca5ba6c7">悬停在多尼斯异鸟身上时同时显示力量的悬停提示</li>
+</ul></li>
+<li id="r-9ede134635">更新了永世沙漏的 BOSS 节点图标</li>
+<li id="r-572e8f50f8">以下敌人现已加入怪物图鉴：帝皇蟹的钳臂、残杀千足虫、寄生惧魔</li>
+<li id="r-89911375d7">为排行榜新增了全局排名分页器，并调整了箭头位置</li>
+<li id="r-82a30537d7">游戏结束界面的排行榜位置上移，为切换按钮腾出空间</li>
+<li id="r-38b7344fa0">现在可以在排行榜中查看自己分数附近的其他玩家分数</li>
+<li id="r-4d1ec26ef4">为顶栏的修改器图标添加了手柄导航支持</li>
+</ul>
 <h2 id="audio">音频</h2>
-<ul><li>新增了鬼祟珊瑚群的音效</li><li>新增了卡牌移入牌堆时的音效</li></ul>
+<ul>
+<li id="r-6d97565347">新增了鬼祟珊瑚群的音效</li>
+<li id="r-2d0c76a596">新增了卡牌移入牌堆时的音效</li>
+</ul>
 <h2 id="writing">文本</h2>
-<ul><li>修复了宝石面具遗物描述中的部分用词不一致问题</li><li>修复了杀灭卡牌的描述，使其与焚烧卡牌的描述更加一致</li><li>迷失鬼火遗物描述中的"能力"一词不再被标记为关键词</li><li>为多种语言新增了翻译文本</li><li>修复了多种语言的格式、数值与标点符号问题</li></ul>
+<ul>
+<li id="r-9aed0af4f8">修复了宝石面具遗物描述中的部分用词不一致问题</li>
+<li id="r-c1ea9970bd">修复了杀灭卡牌的描述，使其与焚烧卡牌的描述更加一致</li>
+<li id="r-4aa06d3beb">迷失鬼火遗物描述中的"能力"一词不再被标记为关键词</li>
+<li id="r-ff68535c36">为多种语言新增了翻译文本</li>
+<li id="r-7bf2f38504">修复了多种语言的格式、数值与标点符号问题</li>
+</ul>
 <h2 id="bugfix">Bug 修复</h2>
-<h3>通用</h3>
-<ul><li>修复了每日挑战界面在尚无分数提交时仍然显示分隔线的问题</li><li>修复了在两种语言间切换并继续已保存对局后，顶栏部分物品的悬停提示可能显示为错误语言的问题</li><li>修复了击败精英并获取药水奖励后，下一场战斗获得药水奖励的概率有时反而会上升的问题</li><li>修复了在卡牌检视界面可以用同一按键同时打开界面和切换查看升级的问题</li><li>修复了清空顶部奖励选项后，从遗物到手柄导航到奖励界面失灵的问题</li><li>修复了卡牌正在被转化时尝试打出导致的卡牌卡住问题</li><li>修复了鼠标位于屏幕过低位置时数字键选择卡牌无效的问题</li><li>加载含有已废弃 BOSS 的存档时，不会再遇到相同的双重 BOSS</li><li>游戏窗口失去焦点时，手柄输入现在被忽略</li><li>提升了启动时设置保存的可靠性</li><li>重复打出的卡牌现在会正确显示能力在重复期间消失后的伤害数值</li><li>停止云同步 settings.save 文件以防止 Steam 云冲突</li><li>将移除卡牌作为最后的奖励领取时，背景不再保持暗化状态</li></ul>
-<h3>先古之民</h3>
-<ul><li>修复了选择先古遗物选项时的崩溃问题</li><li>修复了涅奥的万花镜遗物消耗掉白银熔炉遗物所有充能层数的问题</li><li>修复了涅奥的华美发束遗物在多人模式中仅影响房主的卡牌奖励的问题</li></ul>
-<h3>亡灵契约师</h3>
-<ul><li>葬礼面具遗物现在会在抽牌之前将灵魂牌洗入抽牌堆</li></ul>
-<h3>静默猎手</h3>
-<ul><li>无法再在必备工具触发前打出卡牌</li></ul>
-<h3>故障机器人</h3>
-<ul><li>修复了吞噬暗影能力悬停提示中的间距问题</li><li>刮削不再丢弃费用为 0 但带有星辰费用的卡牌</li></ul>
-<h3>无色卡牌</h3>
-<ul><li>修复了当抽牌堆中的卡牌数量超过手牌上限时，打出天选卡牌导致的软锁定</li><li>修复了净化卡牌选择界面打开时仍可高亮生物的问题</li></ul>
-<h3>药水与遗物</h3>
-<ul><li>修复了通过浮木遗物重掷后，从遗物到手牌奖励的手柄导航失灵的问题</li><li>修复了在商店中通过手柄完成星系仪遗物的卡牌选择时，同时购买了商店物品的问题</li></ul>
-<h3>敌人</h3>
-<ul><li>修复了永世沙漏首动意图显示为增益而非减益的问题</li><li>修复了永世沙漏的背景音乐</li><li>修复了仪式兽的背景音乐切换与眩晕时机不匹配的问题</li><li>修复了活雾缺少烟雾效果的问题</li><li>修复了帝皇蟹的火箭钳蓄力音效无限循环的问题</li><li>修复了实验体被弱化之触施加的血肉戏法击杀后，第二阶段会带着额外力量开始的问题</li><li>修复了偷窃草蜢在无卡牌可偷时的软锁定</li><li>修复了闪光贾克斯果死于倒映能力时的视觉效果异常</li><li>修复了瀑布巨兽被击杀后不在怪物图鉴中重新出现的问题</li><li>墨宝与墨影幻灵的滑溜能力层数不再因完全格挡一次攻击的所有伤害而减少</li><li>鬼祟珊瑚群的每回合伤害上限现在会在玩家回合和敌人回合开始时正确重置，修复了中毒伤害计入玩家下一回合伤害上限的问题</li><li>修复了击败感染棱柱后的软锁定</li><li>电球头的高压电能力悬停提示现在正确说明其在回合结束时获得力量而非开始时</li><li>在怪物图鉴中补充了缺失的招式名称</li><li>被召唤的怪物现在会在怪物图鉴中显现（需击败一次后解锁）</li><li>乐加维林族母在怪物图鉴中没有睡觉时，不再显示 zzz 粒子效果</li><li>瀑布巨兽的蒸汽喷口在怪物图鉴中的死亡动画后不再表现异常</li><li>修复了实验体在怪物图鉴中的若干问题</li></ul>
-<h3>事件</h3>
-<ul><li>修复了水晶球事件中，药水奖励给予错误稀有度药水的问题</li><li>战痕累累的训练假人事件在保存退出后不再重复获得奖励</li></ul>
-<h3>多人模式</h3>
-<ul><li>如果药水目标已被其他玩家击杀，药水现在会被取消</li><li>修正了实验体在多人模式中的生命值缩放</li><li>修复了与事件战斗相关的状态分歧</li><li>修复了水晶球事件后可能发生的状态分歧</li><li>修复了事件选项解析耗时过长时可能发生的状态分歧</li><li>带有回合数触发条件的遗物（如烛台）在另一名玩家触发佩尔之眼获得额外回合时，不再跳过其触发</li><li>修复了鬼祟珊瑚群在多人模式中生成额外 buff 的问题</li><li>修复了胜利时间线中多人游戏以"已放弃"标记而非"已完成"的错误</li><li>修复了玩家在战斗结算后从多人游戏断开连接时的软锁定</li><li>离开商店房间不再跳过其余玩家的历史记录</li><li>星系仪遗物的卡牌奖励不再向其他玩家上报错误的卡牌</li></ul>
-<h3>To 安东尼</h3>
-<ul><li>安东尼你没有能在每个卡牌奖励中重掷一次的遗物</li></ul>
-<hr/><p style="text-align:center;color:var(--text-faint);font-size:.9rem">翻译 · 星薄荷 | 数据来源 <a href="https://steamcommunity.com/games/2868840/announcements/detail/670617878982033686" rel="noopener" target="_blank">Steam 官方更新公告</a></p>
-
-    <nav class="post-nav" aria-label="相邻版本">
-<a class="pn prev" href="patch-bugfix-0523.html"><i>更新一版</i><b>0.106.1 · Bug 修复</b></a>
-<a class="pn next" href="patch-0.105.1.html"><i>更早一版</i><b>0.105.1 · beta 热修</b></a>
+<h3 id="r-835b700e02-2">通用</h3>
+<ul>
+<li id="r-313a860eb0">修复了每日挑战界面在尚无分数提交时仍然显示分隔线的问题</li>
+<li id="r-463497e991">修复了在两种语言间切换并继续已保存对局后，顶栏部分物品的悬停提示可能显示为错误语言的问题</li>
+<li id="r-574c1071f0">修复了击败精英并获取药水奖励后，下一场战斗获得药水奖励的概率有时反而会上升的问题</li>
+<li id="r-a55007f171">修复了在卡牌检视界面可以用同一按键同时打开界面和切换查看升级的问题</li>
+<li id="r-ef4d525e32">修复了清空顶部奖励选项后，从遗物到手柄导航到奖励界面失灵的问题</li>
+<li id="r-12a9cbcb5f">修复了卡牌正在被转化时尝试打出导致的卡牌卡住问题</li>
+<li id="r-b6c5811b4c">修复了鼠标位于屏幕过低位置时数字键选择卡牌无效的问题</li>
+<li id="r-857669f25e">加载含有已废弃 BOSS 的存档时，不会再遇到相同的双重 BOSS</li>
+<li id="r-7503591707">游戏窗口失去焦点时，手柄输入现在被忽略</li>
+<li id="r-91e8fad39a">提升了启动时设置保存的可靠性</li>
+<li id="r-44d64fea8b">重复打出的卡牌现在会正确显示能力在重复期间消失后的伤害数值</li>
+<li id="r-469d54895e">停止云同步 settings.save 文件以防止 Steam 云冲突</li>
+<li id="r-d068291eff">将移除卡牌作为最后的奖励领取时，背景不再保持暗化状态</li>
+</ul>
+<h3 id="r-f7a1cbf43c-2">先古之民</h3>
+<ul>
+<li id="r-ad77d320fe">修复了选择先古遗物选项时的崩溃问题</li>
+<li id="r-44edbc7810">修复了涅奥的万花镜遗物消耗掉白银熔炉遗物所有充能层数的问题</li>
+<li id="r-ee390abacf">修复了涅奥的华美发束遗物在多人模式中仅影响房主的卡牌奖励的问题</li>
+</ul>
+<h3 id="r-8fa312438f-2">亡灵契约师</h3>
+<ul>
+<li id="r-a3fed2270d">葬礼面具遗物现在会在抽牌之前将灵魂牌洗入抽牌堆</li>
+</ul>
+<h3 id="r-babd8b5573-2">静默猎手</h3>
+<ul>
+<li id="r-4f0fd85317">无法再在必备工具触发前打出卡牌</li>
+</ul>
+<h3 id="r-ee1e05e617-2">故障机器人</h3>
+<ul>
+<li id="r-9f11161bb3">修复了吞噬暗影能力悬停提示中的间距问题</li>
+<li id="r-92557552fc">刮削不再丢弃费用为 0 但带有星辰费用的卡牌</li>
+</ul>
+<h3 id="r-9ff57c97cf-2">无色卡牌</h3>
+<ul>
+<li id="r-51ec7ac8b7">修复了当抽牌堆中的卡牌数量超过手牌上限时，打出天选卡牌导致的软锁定</li>
+<li id="r-ac7c65b760">修复了净化卡牌选择界面打开时仍可高亮生物的问题</li>
+</ul>
+<h3 id="r-e04da842e4-2">药水与遗物</h3>
+<ul>
+<li id="r-c188b49bdc">修复了通过浮木遗物重掷后，从遗物到手牌奖励的手柄导航失灵的问题</li>
+<li id="r-ec31a420ed">修复了在商店中通过手柄完成星系仪遗物的卡牌选择时，同时购买了商店物品的问题</li>
+</ul>
+<h3 id="r-40a2cbbcce-2">敌人</h3>
+<ul>
+<li id="r-136fa7d59b">修复了永世沙漏首动意图显示为增益而非减益的问题</li>
+<li id="r-2c0a4294f8">修复了永世沙漏的背景音乐</li>
+<li id="r-ff20a4abb2">修复了仪式兽的背景音乐切换与眩晕时机不匹配的问题</li>
+<li id="r-3bed365f32">修复了活雾缺少烟雾效果的问题</li>
+<li id="r-68989c508b">修复了帝皇蟹的火箭钳蓄力音效无限循环的问题</li>
+<li id="r-7bf2b2098b">修复了实验体被弱化之触施加的血肉戏法击杀后，第二阶段会带着额外力量开始的问题</li>
+<li id="r-0e878722b2">修复了偷窃草蜢在无卡牌可偷时的软锁定</li>
+<li id="r-2ced78a11a">修复了闪光贾克斯果死于倒映能力时的视觉效果异常</li>
+<li id="r-888f53dd3f">修复了瀑布巨兽被击杀后不在怪物图鉴中重新出现的问题</li>
+<li id="r-45929ad3f8">墨宝与墨影幻灵的滑溜能力层数不再因完全格挡一次攻击的所有伤害而减少</li>
+<li id="r-6316362856">鬼祟珊瑚群的每回合伤害上限现在会在玩家回合和敌人回合开始时正确重置，修复了中毒伤害计入玩家下一回合伤害上限的问题</li>
+<li id="r-fa621d9aa6">修复了击败感染棱柱后的软锁定</li>
+<li id="r-7e748a1b5b">电球头的高压电能力悬停提示现在正确说明其在回合结束时获得力量而非开始时</li>
+<li id="r-b78e95bb77">在怪物图鉴中补充了缺失的招式名称</li>
+<li id="r-230d2e56a5">被召唤的怪物现在会在怪物图鉴中显现（需击败一次后解锁）</li>
+<li id="r-3503038101">乐加维林族母在怪物图鉴中没有睡觉时，不再显示 zzz 粒子效果</li>
+<li id="r-091f857393">瀑布巨兽的蒸汽喷口在怪物图鉴中的死亡动画后不再表现异常</li>
+<li id="r-7c8bb1372c">修复了实验体在怪物图鉴中的若干问题</li>
+</ul>
+<h3 id="r-c560201b33">事件</h3>
+<ul>
+<li id="r-5fb333482b">修复了水晶球事件中，药水奖励给予错误稀有度药水的问题</li>
+<li id="r-366dd7aefd">战痕累累的训练假人事件在保存退出后不再重复获得奖励</li>
+</ul>
+<h3 id="r-5c90d57458">多人模式</h3>
+<ul>
+<li id="r-7c3c189e8d">如果药水目标已被其他玩家击杀，药水现在会被取消</li>
+<li id="r-3820c2428d">修正了实验体在多人模式中的生命值缩放</li>
+<li id="r-9d91cc57dd">修复了与事件战斗相关的状态分歧</li>
+<li id="r-8cccdbac95">修复了水晶球事件后可能发生的状态分歧</li>
+<li id="r-d6c90c45a4">修复了事件选项解析耗时过长时可能发生的状态分歧</li>
+<li id="r-47aea119ff">带有回合数触发条件的遗物（如烛台）在另一名玩家触发佩尔之眼获得额外回合时，不再跳过其触发</li>
+<li id="r-49bad44155">修复了鬼祟珊瑚群在多人模式中生成额外 buff 的问题</li>
+<li id="r-0f182b929e">修复了胜利时间线中多人游戏以"已放弃"标记而非"已完成"的错误</li>
+<li id="r-a90207bc08">修复了玩家在战斗结算后从多人游戏断开连接时的软锁定</li>
+<li id="r-d80eb3578f">离开商店房间不再跳过其余玩家的历史记录</li>
+<li id="r-4d04da236a">星系仪遗物的卡牌奖励不再向其他玩家上报错误的卡牌</li>
+</ul>
+<h3 id="r-1aa83749be">To 安东尼</h3>
+<ul>
+<li id="r-9d07dc052b">安东尼你没有能在每个卡牌奖励中重掷一次的遗物</li>
+</ul>
+<hr/>
+<p class="source">翻译 · 星薄荷 | 数据来源 <a href="https://steamcommunity.com/games/2868840/announcements/detail/670617878982033686" rel="noopener" target="_blank">Steam 官方更新公告</a></p>
+    <nav class="post-nav" aria-label="同一游戏的相邻版本">
+      <a class="pn prev" href="patch-bugfix-0523.html"><i>更新一版</i><b>0.106.1 · Bug 修复</b></a>
+      <a class="pn next" href="patch-0.105.1.html"><i>更早一版</i><b>0.105.1 · beta 热修</b></a>
     </nav>
   </article>
 </main>
-
 <footer class="site-footer">
   <div class="foot-inner">
     <b>xma1Soap</b>
     <span class="sep" aria-hidden="true">/</span>
-    <span>补丁翻译存档</span>
-    <span class="sep" aria-hidden="true">/</span>
     <a href="index.html">返回首页</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="glossary.html">STS2 中英对照表</a>
     <span class="foot-tail">译 · 星薄荷</span>
   </div>
 </footer>
-
-<button class="to-top" id="toTop" type="button" aria-label="回到顶部">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/></svg>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部" inert>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
 </button>
-
-<script src="assets/article.js" defer></script>
-<script src="assets/motion.js" defer></script>
-<script src="assets/transit.js" defer></script>
+<script src="assets/common.js?v=b229857ac6" defer></script>
+<script src="assets/article.js?v=2cb6cc8d55" defer></script>
+<script src="assets/motion.js?v=8ed513dbf8" defer></script>
+<script src="assets/transit.js?v=133b0cccad" defer></script>
 </body>
 </html>

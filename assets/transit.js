@@ -1,166 +1,150 @@
-/* ==========================================================================
-   xma1Soap · 页面转场
-   去程：点卡片 → 克隆卡片原地放大，其余卡片向四周散开缩小，克隆里的
-         文字先淡出，纸块继续铺满整屏，然后导航。
-   回程：正文收拢淡出 → 首页卡片从下方聚合归位，滚动位置跟着还原。
-   跨文档没法共用 View Transitions，所以用 sessionStorage 传一次意图，
-   两边各自播半段，颜色对齐 body 底色，接缝看不出来。
-   只用 transform / opacity，且尊重 prefers-reduced-motion。
-   ========================================================================== */
+/* Preserve the list independently of animation, including back/forward and reduced motion. */
 (function () {
   'use strict';
-
-  var doc = document.documentElement;
-  var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var KEY = 'soap-vt';
-  var EASE = 'cubic-bezier(.16,.84,.28,1)';
-  var EASE_SOFT = 'cubic-bezier(.22,.61,.36,1)';
-
-  var isHome = !!document.getElementById('grid');
-  var isPost = !!document.getElementById('post');
-  var busy = false;
-  var entryScroll = 0;
-  var entryHref = '';
-
-  window.__soapVTReady = true;
-
-  function reduce() { return mqReduce.matches; }
+  const { reduce, query, readFilters } = window.soap;
+  const doc = document.documentElement;
+  const grid = document.getElementById('grid');
+  const post = document.querySelector('article.post');
+  const key = 'soap-vt';
+  const ease = 'cubic-bezier(.16,.84,.28,1)';
+  const outgoing = [];
+  let busy = false;
+  let preview;
+  let watchdog;
+  const connection = navigator.connection;
+  const slow = () => connection?.saveData || /2g/.test(connection?.effectiveType || '');
+  const canAnimate = () => !reduce.matches && !slow() && !!Element.prototype.animate;
 
   function readEntry() {
     try {
-      var raw = sessionStorage.getItem(KEY);
-      if (!raw) return null;
-      var s = JSON.parse(raw);
-      if (!s || typeof s.t !== 'number') return null;
-      return s;
-    } catch (e) { return null; }
-  }
-  function writeEntry(obj) {
-    try { sessionStorage.setItem(KEY, JSON.stringify(obj)); } catch (e) {}
-  }
-  function clearEntry() {
-    try { sessionStorage.removeItem(KEY); } catch (e) {}
+      const entry = JSON.parse(sessionStorage.getItem(key));
+      sessionStorage.removeItem(key);
+      if (entry && entry.to === location.pathname + location.search &&
+          Date.now() - entry.t < 15000) return entry;
+    } catch (_) {}
+    return null;
   }
 
-  /* ---------------- 进入页面 ---------------- */
-  function revealBody() {
-    if (reduce()) {
-      doc.classList.remove('vt-in', 'vt-reveal');
-      return;
+  function remember(dir, target, origin, animate) {
+    const data = { t: Date.now(), dir, to: target.pathname + target.search, origin, animate };
+    try { sessionStorage.setItem(key, JSON.stringify(data)); } catch (_) {}
+  }
+
+  function saveHere(origin) {
+    try { history.replaceState({ ...history.state, soapOrigin: origin }, '', location.href); } catch (_) {}
+  }
+
+  const entry = readEntry();
+  const filters = query(readFilters());
+  const from = entry?.origin || history.state?.soapOrigin;
+  if (post) {
+    if (entry?.origin) saveHere(entry.origin);
+    // Only use whitelisted filters, never a supplied return URL.
+    document.querySelector('.back').href = 'index.html' + filters + (from ? '' : '#archive');
+    if (filters) {
+      for (const link of document.querySelectorAll('.rail-link, .pn:not([href^="index.html"])')) {
+        link.search = filters;
+      }
     }
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        doc.classList.add('vt-reveal');
+  }
+
+  function reveal() {
+    doc.classList.add('vt-reveal');
+    setTimeout(() => doc.classList.remove('vt-in', 'vt-reveal'), 300);
+  }
+
+  function returnHome(origin) {
+    const card = Array.from(grid.querySelectorAll('.card')).find(c => c.dataset.file === origin?.file);
+    if (card && !card.closest('.record').hidden) {
+      const details = card.parentElement.querySelector('details');
+      if (origin.open && details) details.open = true;
+      if (origin.focus) card.focus({ preventScroll: true });
+      const y = origin.width === innerWidth && Number.isFinite(origin.y)
+        ? origin.y : card.getBoundingClientRect().top + scrollY - document.querySelector('.toolbar').offsetHeight - 20;
+      window.scrollTo({ top: y, behavior: 'instant' });
+      card.classList.add('is-return');
+      setTimeout(() => card.classList.remove('is-return'), 1600);
+    } else if (origin || filters) {
+      document.getElementById('archive').scrollIntoView({ behavior: 'instant' });
+    }
+    if (entry?.animate && canAnimate()) {
+      let step = 0;
+      for (const el of grid.querySelectorAll('.record:not([hidden])')) {
+        const r = el.getBoundingClientRect();
+        if (r.top > innerHeight + 60 || r.bottom < -80) continue;
+        el.animate([{ opacity: 0, transform: 'translateY(16px) scale(.96)' },
+                    { opacity: 1, transform: 'none' }],
+                   { duration: 330, delay: Math.min(step++, 9) * 22, easing: ease, fill: 'backwards' });
+      }
+    }
+  }
+
+  const backForward = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+  if (grid && (from || filters)) {
+    if (from) {
+      saveHere(from);
+      try { history.scrollRestoration = 'manual'; } catch (_) {}
+    }
+    window.soap.ready.then(() => {
+      // Wait for layout after loading the index, not for the entrance animation.
+      requestAnimationFrame(() => {
+        if (from || !backForward) returnHome(from);
+        if (doc.classList.contains('vt-in')) reveal();
       });
     });
-    /* 收尾：把遮罩状态摘掉，body 回到正常不透明 */
-    setTimeout(function () {
-      doc.classList.remove('vt-in', 'vt-reveal');
-    }, 460);
-  }
-
-  function enterHome(entry) {
-    if (entry && entry.scroll > 0) {
-      try { history.scrollRestoration = 'manual'; } catch (e) {}
-      try {
-        window.scrollTo({ top: entry.scroll, left: 0, behavior: 'instant' });
-      } catch (e) {
-        window.scrollTo(0, entry.scroll);
-      }
-    }
-    revealBody();
-
-    var vh = window.innerHeight || 800;
-    if (!reduce()) {
-      var cards = document.querySelectorAll('#grid .card');
-      var n = 0;
-      for (var i = 0; i < cards.length; i++) {
-        var c = cards[i];
-        if (c.classList.contains('is-hidden')) continue;
-        var r = c.getBoundingClientRect();
-        if (!r.width || r.top > vh + 60 || r.bottom < -80) continue;
-        c.animate([
-          { opacity: 0, transform: 'translate3d(0,24px,0) scale(0.9)' },
-          { opacity: 1, transform: 'none' }
-        ], {
-          duration: 480,
-          delay: 40 + Math.min(n, 9) * 28,
-          easing: EASE,
-          fill: 'backwards'
-        });
-        n++;
-      }
-
-      var chrome = document.querySelectorAll('.masthead-inner, .archive-head, .toolbar');
-      for (var j = 0; j < chrome.length; j++) {
-        chrome[j].animate(
-          [{ opacity: 0 }, { opacity: 1 }],
-          { duration: 420, delay: 40 + j * 55, easing: 'ease-out', fill: 'backwards' }
-        );
-      }
-    }
-
-    /* 把“你刚从这张卡进去”标出来，回来时能一眼找到位置 */
-    if (entry && entry.href) {
-      var back = document.querySelector('#grid .card[href="' + entry.href + '"]');
-      if (back) {
-        setTimeout(function () { back.classList.add('is-return'); }, 340);
-        setTimeout(function () { back.classList.remove('is-return'); }, 1700);
-      }
-    }
-    clearEntry();
-  }
-
-  function enterPost(entry) {
-    entryScroll = (entry && entry.scroll) || 0;
-    entryHref = (entry && entry.href) || '';
-    revealBody();
-    clearEntry();
-    if (reduce()) return;
-
-    var sels = ['.post .hero-tag', '.post h1', '.post .subtitle', '.post .meta', '.post .intro'];
-    for (var i = 0; i < sels.length; i++) {
-      var el = document.querySelector(sels[i]);
-      if (!el) continue;
-      el.animate([
-        { opacity: 0, transform: 'translate3d(0,16px,0)' },
-        { opacity: 1, transform: 'none' }
-      ], {
-        duration: 400,
-        delay: 90 + i * 38,
-        easing: EASE_SOFT,
-        fill: 'backwards'
-      });
-    }
-
-    var rail = document.querySelector('.rail');
-    if (rail) {
-      rail.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 400, delay: 120, easing: 'ease-out', fill: 'backwards'
-      });
+  } else if (doc.classList.contains('vt-in')) {
+    reveal();
+    if (post && !location.hash && canAnimate()) {
+      post.querySelectorAll('.hero-tag,h1,.subtitle,.meta,.intro').forEach((el, i) =>
+        el.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 320, delay: i * 32, easing: ease, fill: 'backwards' }));
     }
   }
 
-  /* ---------------- 离开首页：卡片放大 ---------------- */
+  function internal(a) {
+    return a && a.target !== '_blank' && !a.hasAttribute('download') &&
+      a.origin === location.origin && a.pathname !== location.pathname;
+  }
+
+  // Start the actual document request while the sheet unfolds. Send no speculative
+  // traffic on scroll/hover, to third parties, on metered links or for file:// use.
+  function warm(a) {
+    if (!internal(a) || !canAnimate() || !/^https?:$/.test(location.protocol)) return;
+    if (!a.matches('.card,.more-hit,.back,.pn,.rail-link,.brand')) return;
+    const url = a.href.split('#')[0];
+    if (preview?.href === url) return;
+    if (preview) preview.remove();
+    preview = document.createElement('link');
+    preview.rel = 'prefetch';
+    preview.as = 'document';
+    preview.href = url;
+    document.head.appendChild(preview);
+  }
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' && e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+      warm(e.target.closest('a[href]'));
+    }
+  }, { passive: true });
+
   function scatter(except, rect) {
-    var cx = rect.left + rect.width / 2;
-    var cy = rect.top + rect.height / 2;
-    var vh = window.innerHeight;
-    var cards = document.querySelectorAll('#grid .card');
+    let cx = rect.left + rect.width / 2;
+    let cy = rect.top + rect.height / 2;
+    let vh = window.innerHeight;
+    let cards = document.querySelectorAll('#grid .card');
 
-    for (var i = 0; i < cards.length; i++) {
-      var c = cards[i];
+    for (let i = 0; i < cards.length; i++) {
+      let c = cards[i];
       if (c === except) continue;
       if (c.classList.contains('is-hidden')) continue;
-      var r = c.getBoundingClientRect();
+      let r = c.getBoundingClientRect();
       if (!r.width || r.bottom < -100 || r.top > vh + 100) continue;
 
-      var dx = r.left + r.width / 2 - cx;
-      var dy = r.top + r.height / 2 - cy;
-      var d = Math.sqrt(dx * dx + dy * dy) || 1;
-      var push = 22 + Math.min(52, d / 16);
+      let dx = r.left + r.width / 2 - cx;
+      let dy = r.top + r.height / 2 - cy;
+      let d = Math.sqrt(dx * dx + dy * dy) || 1;
+      let push = 22 + Math.min(52, d / 16);
 
-      c.animate([
+      outgoing.push(c.animate([
         { transform: 'translate3d(0,0,0) scale(1)', opacity: 1 },
         {
           transform: 'translate3d(' + (dx / d * push).toFixed(1) + 'px,' +
@@ -168,46 +152,47 @@
           opacity: 0.18
         }
       ], {
-        duration: 480,
-        delay: Math.min(90, d / 16),
+        duration: 270,
+        delay: Math.min(60, d / 20),
         easing: 'cubic-bezier(.3,.7,.35,1)',
         fill: 'both'
-      });
+      }));
     }
   }
 
   function fadeChrome() {
-    var els = document.querySelectorAll('.masthead-inner, .archive-head, .toolbar');
-    for (var i = 0; i < els.length; i++) {
-      els[i].animate([{ opacity: 1 }, { opacity: 0.1 }], {
-        duration: 420, delay: i * 20, easing: 'ease-out', fill: 'both'
-      });
+    let els = document.querySelectorAll('.masthead-inner, .archive-head, .toolbar');
+    for (let i = 0; i < els.length; i++) {
+      outgoing.push(els[i].animate([{ opacity: 1 }, { opacity: 0.1 }], {
+        duration: 230, delay: i * 12, easing: 'ease-out', fill: 'both'
+      }));
     }
   }
 
-  function leaveFromCard(card, url) {
-    var rect = card.getBoundingClientRect();
-    var vw = window.innerWidth;
-    var vh = window.innerHeight;
+  function leaveFromCard(card) {
+    let rect = card.getBoundingClientRect();
+    let vw = window.innerWidth;
+    let vh = window.innerHeight;
 
-    var maxW = Math.min(760, vw - Math.max(40, vw * 0.12));
-    var s = Math.min(maxW / rect.width, (vh * 0.64) / rect.height, 2.5);
+    let maxW = Math.min(760, vw - Math.max(40, vw * 0.12));
+    let s = Math.min(maxW / rect.width, (vh * 0.64) / rect.height, 2.5);
     if (!(s > 0)) s = 1;
     s = Math.max(s, 1.05);
 
-    var top = Math.max(72, Math.min(134, vh * 0.13));
-    var tx = (vw - rect.width * s) / 2 - rect.left;
-    var ty = top - rect.top;
+    let top = Math.max(72, Math.min(134, vh * 0.13));
+    let tx = (vw - rect.width * s) / 2 - rect.left;
+    let ty = top - rect.top;
 
-    var layer = document.createElement('div');
+    let layer = document.createElement('div');
     layer.className = 'vt-layer';
+    layer.setAttribute('aria-hidden', 'true');
 
-    var sheet = card.cloneNode(true);
+    let sheet = card.cloneNode(true);
     sheet.classList.remove('reveal', 'flash', 'flipping', 'is-hidden');
     sheet.classList.add('vt-sheet');
     sheet.removeAttribute('href');
-    var ripples = sheet.querySelectorAll('.ripple');
-    for (var i = 0; i < ripples.length; i++) ripples[i].remove();
+    let ripples = sheet.querySelectorAll('.ripple');
+    for (let i = 0; i < ripples.length; i++) ripples[i].remove();
     sheet.style.left = rect.left + 'px';
     sheet.style.top = rect.top + 'px';
     sheet.style.width = rect.width + 'px';
@@ -231,8 +216,8 @@
     });
 
     /* 卡片内容先淡出：标签、摘要、日期先走，标题和版本号再留一拍 */
-    setTimeout(function () { sheet.classList.add('is-fading'); }, 150);
-    setTimeout(function () { sheet.classList.add('is-fading-late'); }, 380);
+    setTimeout(function () { sheet.classList.add('is-fading'); }, 85);
+    setTimeout(function () { sheet.classList.add('is-fading-late'); }, 200);
 
     /* 纸块铺满整屏 */
     setTimeout(function () {
@@ -241,123 +226,68 @@
       sheet.style.transform =
         'translate3d(' + (-rect.left).toFixed(2) + 'px,' + (-rect.top).toFixed(2) + 'px,0) ' +
         'scale(' + (vw / rect.width).toFixed(4) + ',' + (vh / rect.height).toFixed(4) + ')';
-    }, 430);
+    }, 235);
 
-    writeEntry({
-      t: Date.now(),
-      dir: 'post',
-      href: url.split('/').pop(),
-      scroll: window.pageYOffset || 0
-    });
-
-    setTimeout(function () {
-      location.href = url;
-    }, 750);
   }
 
-  /* ---------------- 离开文章页：正文收拢 ---------------- */
-  function leaveToHome() {
-    writeEntry({ t: Date.now(), dir: 'home', scroll: entryScroll, href: entryHref });
-    if (reduce()) {
-      location.href = 'index.html';
-      return;
-    }
-
-    var post = document.querySelector('.post');
-    if (post) {
-      post.animate([
-        { opacity: 1, transform: 'none' },
-        { opacity: 0, transform: 'translate3d(0,-18px,0) scale(0.982)' }
-      ], { duration: 330, easing: EASE, fill: 'both' });
-    }
-    var rail = document.querySelector('.rail');
-    if (rail) {
-      rail.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 260, easing: 'ease-out', fill: 'both'
-      });
-    }
-    var head = document.querySelector('.site-head');
-    if (head) {
-      head.animate([{ opacity: 1 }, { opacity: 0.3 }], {
-        duration: 300, easing: 'ease-out', fill: 'both'
-      });
-    }
-
-    setTimeout(function () { document.body.classList.add('is-leaving'); }, 150);
-    setTimeout(function () { location.href = 'index.html'; }, 350);
+  function cleanup() {
+    busy = false;
+    clearTimeout(watchdog);
+    document.querySelector('.vt-layer')?.remove();
+    for (const motion of outgoing.splice(0)) motion.cancel();
+    for (const card of document.querySelectorAll('#grid .card')) card.style.visibility = '';
+    doc.classList.remove('vt-in', 'vt-reveal', 'vt-enter-home', 'vt-enter-post');
+    document.body.classList.remove('is-leaving');
+    preview?.remove();
+    preview = null;
   }
 
-  /* ---------------- 点击接管 ---------------- */
-  document.addEventListener('click', function (e) {
-    if (e.defaultPrevented) return;
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (reduce() || busy) return;
-
-    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-    if (!a) return;
-    if (a.target === '_blank' || a.hasAttribute('download')) return;
-
-    var url;
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href]');
+    if (!internal(a)) return;
+    if (busy) { e.preventDefault(); return; }
+    const card = grid && a.closest('.record')?.querySelector('.card');
+    const back = post && a.matches('.back');
+    const animate = canAnimate();
+    if (card) {
+      const origin = {
+        file: card.dataset.file, y: scrollY, width: innerWidth,
+        open: !!card.parentElement.querySelector('details[open]'), focus: e.detail === 0
+      };
+      saveHere(origin);
+      remember('post', a, origin, animate);
+    } else if (back) {
+      remember('home', a, from, animate);
+    } else if (post && from && a.matches('.rail-link,.pn:not([href^="index.html"])')) {
+      remember('post', a, from, false);
+    }
+    if (!animate || !a.matches('.card,.more-hit,.back,.brand,.pn,.rail-link')) return;
+    warm(a);
+    e.preventDefault();
+    busy = true;
+    const url = a.href;
+    let delay = 110;
     try {
-      url = new URL(a.getAttribute('href'), location.href);
-    } catch (err) {
-      return;
-    }
-    if (url.origin !== location.origin) return;
-    if (url.href.split('#')[0] === location.href.split('#')[0]) return;
-
-    if (isHome && a.classList.contains('card')) {
-      e.preventDefault();
-      busy = true;
-      leaveFromCard(a, url.href);
-      return;
-    }
-
-    if (isPost && (a.classList.contains('back') || a.classList.contains('brand'))) {
-      if (!/(index\.html|\/)$/.test(url.pathname)) return;
-      e.preventDefault();
-      busy = true;
-      leaveToHome();
+      if (card && a === card) {
+        leaveFromCard(card);
+        delay = 410;
+      } else if (back) {
+        outgoing.push(post.animate(
+          [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-14px) scale(.985)' }],
+          { duration: 190, easing: ease, fill: 'both' }));
+        delay = 200;
+      } else {
+        document.body.classList.add('is-leaving');
+      }
+    } finally {
+      setTimeout(() => location.assign(url), delay);
+      // A cancelled request or a user pressing Esc must not strand an invisible page.
+      watchdog = setTimeout(cleanup, 2400);
     }
   }, true);
 
-  /* ---------------- 返回/复用时收拾残局 ---------------- */
-  function cleanup() {
-    busy = false;
-    var layer = document.querySelector('.vt-layer');
-    if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
-    var cards = document.querySelectorAll('#grid .card');
-    for (var i = 0; i < cards.length; i++) cards[i].style.visibility = '';
-    doc.classList.remove('vt-in', 'vt-reveal');
-    document.body.classList.remove('is-leaving');
-    try {
-      document.getAnimations().forEach(function (a) { a.cancel(); });
-    } catch (err) {}
-  }
-
-  window.addEventListener('pageshow', function (e) {
+  window.addEventListener('pageshow', e => {
     if (e.persisted) cleanup();
   });
-
-  /* ---------------- 启动 ---------------- */
-  var entry = readEntry();
-  var cls = doc.classList;
-  var enteringHome = cls.contains('vt-enter-home');
-  var enteringPost = cls.contains('vt-enter-post');
-  var fresh = entry && (Date.now() - entry.t) < 5000;
-
-  if (entry && !fresh) {
-    clearEntry();
-    entry = null;
-  }
-
-  if (enteringHome && isHome) {
-    enterHome(entry);
-  } else if (enteringPost && isPost) {
-    enterPost(entry);
-  } else {
-    if (cls.contains('vt-in')) cls.remove('vt-in', 'vt-reveal');
-    cls.remove('vt-enter-home', 'vt-enter-post');
-    if (entry) clearEntry();
-  }
 })();

@@ -4,56 +4,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>xma1Soap · 补丁中文存档</title>
-<meta name="description" content="《杀戮尖塔2》与《边缘世界》更新日志的中文翻译存档，按版本号排列，一条不落。">
-<meta name="theme-color" content="#F7F1E4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14110E" media="(prefers-color-scheme: dark)">
+<meta name="description" content="按版本、卡牌、角色或英文名查询《杀戮尖塔2》与《边缘世界》的中文补丁与改动历史。">
+<link rel="canonical" href="https://xma1soap.github.io/">
+<meta name="theme-color" content="#f6f0e2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141110" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="xma1Soap">
 <meta property="og:title" content="xma1Soap · 补丁中文存档">
-<meta property="og:description" content="《杀戮尖塔2》与《边缘世界》更新日志的中文翻译存档，按版本号排列，一条不落。">
+<meta property="og:description" content="按版本、卡牌、角色或英文名查询《杀戮尖塔2》与《边缘世界》的中文补丁与改动历史。">
 <meta property="og:url" content="https://xma1soap.github.io/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E2542C'/%3E%3Cpath d='M18 18l28 28M46 18L18 46' stroke='%23FFF6E6' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>
-  (function () {
-    var d = document.documentElement;
-    d.classList.remove('no-js');
-    var t = null;
-    try { t = localStorage.getItem('soap-theme'); } catch (e) {}
-    if (t !== 'light' && t !== 'dark') {
-      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    d.setAttribute('data-theme', t);
-  })();
+(function () {
+  var doc = document.documentElement;
+  doc.classList.remove('no-js');
+  var theme;
+  try { theme = localStorage.getItem('soap-theme'); } catch (e) {}
+  if (theme !== 'light' && theme !== 'dark') {
+    theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  doc.setAttribute('data-theme', theme);
+  try {
+    var entry = JSON.parse(sessionStorage.getItem('soap-vt'));
+    if (!entry || entry.to !== location.pathname + location.search || Date.now() - entry.t > 6000) return;
+    if (!entry.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    doc.classList.add('vt-in', entry.dir === 'home' ? 'vt-enter-home' : 'vt-enter-post');
+    setTimeout(function () { doc.classList.remove('vt-in', 'vt-reveal'); }, 1400);
+  } catch (e) {}
+})();
 </script>
-<script>
-  (function () {
-    var d = document.documentElement;
-    try {
-      var raw = sessionStorage.getItem('soap-vt');
-      if (!raw) return;
-      var s = JSON.parse(raw);
-      if (!s || typeof s.t !== 'number' || Date.now() - s.t > 5000) {
-        sessionStorage.removeItem('soap-vt');
-        return;
-      }
-      var path = location.pathname;
-      var home = /(^|\/)index\.html$/.test(path) || /\/$/.test(path);
-      if ((s.dir === 'home') !== home) { sessionStorage.removeItem('soap-vt'); return; }
-      d.classList.add('vt-in');
-      d.classList.add(s.dir === 'home' ? 'vt-enter-home' : 'vt-enter-post');
-    } catch (e) {}
-    setTimeout(function () {
-      if (!window.__soapVTReady) d.classList.remove('vt-in', 'vt-reveal');
-    }, 1600);
-  })();
-</script>
-<style>
-  html.vt-enter-home,html.vt-enter-post{background:#f6f0e2}
-  html[data-theme="dark"].vt-enter-home,html[data-theme="dark"].vt-enter-post{background:#141110}
-  html.vt-in.vt-enter-home body,html.vt-in.vt-enter-post body{opacity:0}
-</style>
-<link rel="stylesheet" href="assets/tokens.css">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/tokens.css?v=0e97231574">
+<link rel="stylesheet" href="assets/site.css?v=30d4791923">
 </head>
 <body>
 <a class="skip" href="#archive">跳到存档</a>
@@ -68,12 +50,13 @@
       </a>
       <nav class="topnav" aria-label="主导航">
         <a href="#archive">存档</a>
+        <a href="glossary.html">对照表</a>
         <a href="#about">关于</a>
-        <a href="https://github.com/xma1Soap" target="_blank" rel="noopener">GitHub<span class="out" aria-hidden="true">↗</span></a>
-        <button class="theme-btn" id="themeBtn" type="button" aria-label="切换明暗主题">
-          <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></svg>
-          <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.8 6.8 0 0 0 10.6 10.6Z"/></svg>
-        </button>
+        <a class="top-github" href="https://github.com/xma1Soap" target="_blank" rel="noopener">GitHub<span class="out" aria-hidden="true">↗</span></a>
+<button class="theme-btn" id="themeBtn" type="button" aria-label="切换明暗主题">
+  <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></svg>
+  <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.8 6.8 0 0 0 10.6 10.6Z"/></svg>
+</button>
       </nav>
     </div>
 
@@ -92,7 +75,7 @@
 
       <div class="hero-deck" aria-hidden="true">
         <div class="deck-card deck-a"><span>0.110.0</span></div>
-        <div class="deck-card deck-b"><span>0.103.2</span></div>
+        <div class="deck-card deck-b"><span>0.104.0</span></div>
         <div class="deck-card deck-c"><span>0.98.1</span></div>
       </div>
     </div>
@@ -107,7 +90,7 @@
         <dd><span class="num">2</span><span class="unit">部</span></dd>
       </div>
       <div class="stat">
-        <dt>最近更新</dt>
+        <dt>最新补丁日期</dt>
         <dd><span class="num num-date">2026.07.31</span></dd>
       </div>
     </dl>
@@ -118,13 +101,14 @@
   <section class="archive" id="archive">
     <div class="archive-head">
       <h2 class="section-title">存档</h2>
-      <p class="section-note" id="resultNote">26 篇</p>
+      <p class="section-note" id="resultNote" role="status">26 篇</p>
     </div>
 
     <div class="toolbar">
       <div class="search">
         <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/></svg>
-        <input id="searchInput" type="search" placeholder="搜版本号、标题或关键词，按 / 聚焦" autocomplete="off" spellcheck="false" aria-label="搜索补丁">
+        <input id="searchInput" type="search" placeholder="搜版本、卡牌、角色或英文名" maxlength="100" aria-keyshortcuts="/" autocomplete="off" spellcheck="false" aria-label="搜索补丁">
+        <kbd class="search-key" aria-hidden="true">/</kbd>
         <button class="search-clear" id="searchClear" type="button" aria-label="清空搜索" hidden>×</button>
       </div>
       <div class="filters" role="group" aria-label="按游戏筛选">
@@ -133,248 +117,382 @@
         <button class="chip" type="button" data-filter="sts2" aria-pressed="false">杀戮尖塔2<em>25</em></button>
         <button class="chip" type="button" data-filter="rim" aria-pressed="false">边缘世界<em>1</em></button>
       </div>
-      <button class="sort-btn" id="sortBtn" type="button" data-dir="desc" aria-label="切换排序方向">
+      <button class="sort-btn" id="sortBtn" type="button" data-dir="desc" aria-label="当前从新到旧，切换为从旧到新">
         <span class="sort-label">新→旧</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>
       </button>
     </div>
 
-    <div class="grid" id="grid">
-
-      <a class="card" href="patch-0.110.0.html" data-game="sts2" data-key="0.110.0 beta 更新 蜃景 创世之柱 回滚 键盘 卡牌重做 beta更新" data-date="2026-07-31" data-ver="0.110.0">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">更新日志</span></div>
-        <p class="card-ver">0.110.0</p>
-        <h3 class="card-title">beta 更新</h3>
-        <p class="card-desc">蜃景和创世之柱先回滚再重调，纯键盘操作上线，一批卡牌重做，角色形态特效与新卡图一起进。</p>
-        <div class="card-foot"><time datetime="2026-07-31">2026-07-31</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.109.1.html" data-game="sts2" data-key="0.109.1 beta 热修 繁体中文 翻译 复数求值 热修" data-date="2026-07-25" data-ver="0.109.1">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">热修</span></div>
-        <p class="card-ver">0.109.1</p>
-        <h3 class="card-title">beta 热修</h3>
-        <p class="card-desc">给繁中玩家同步修正后的翻译，顺手修掉损坏的复数求值。</p>
-        <div class="card-foot"><time datetime="2026-07-25">2026-07-25</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.109.0.html" data-game="sts2" data-key="0.109.0 beta 更新 占卜杖 涅奥的献祭 遗物 任务卡 药水 繁体中文 beta更新" data-date="2026-07-17" data-ver="0.109.0">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">更新日志</span></div>
-        <p class="card-ver">0.109.0</p>
-        <h3 class="card-title">beta 更新</h3>
-        <p class="card-desc">占卜杖和涅奥的献祭两件遗物，各带专属任务卡与药水；卡牌重做一批，繁中翻译开始接入。</p>
-        <div class="card-foot"><time datetime="2026-07-17">2026-07-17</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.108.0.html" data-game="sts2" data-key="0.108.0 beta 更新 平衡 多人模式 卡牌 永世沙漏 动画 mod 存档 怪物图鉴 beta更新" data-date="2026-07-03" data-ver="0.108.0">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">更新日志</span></div>
-        <p class="card-ver">0.108.0</p>
-        <h3 class="card-title">beta 更新</h3>
-        <p class="card-desc">平衡与修复拉满，多人模式塞进一大波新卡，永世沙漏配了动画，Mod 存档和版本不匹配一并处理。</p>
-        <div class="card-foot"><time datetime="2026-07-03">2026-07-03</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.107.1.html" data-game="sts2" data-key="0.107.1 重大更新 rng 创意工坊 怪物图鉴 永世沙漏 门扉缔造者 主线" data-date="2026-06-19" data-ver="0.107.1">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag tag-hot">重大更新</span></div>
-        <p class="card-ver">0.107.1</p>
-        <h3 class="card-title">第二次主线大更新</h3>
-        <p class="card-desc">RNG 重做、Steam 创意工坊和怪物图鉴上线，永世沙漏替下门扉缔造者，0.104 到 0.107 的改动一起并入。</p>
-        <div class="card-foot"><time datetime="2026-06-19">2026-06-19</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="rimworld-1.6.4850.html" data-game="rim" data-key="边缘世界 rimworld 1.6.4850 重型桥梁 胚胎 重力飞船 桥梁 修复" data-date="2026-06-08" data-ver="1.6.4850">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game tag-rim">边缘世界</span><span class="tag">更新日志</span></div>
-        <p class="card-ver">1.6.4850</p>
-        <h3 class="card-title">边缘世界更新</h3>
-        <p class="card-desc">重型桥梁不再被爆炸拆掉，胚胎能禁止搬运，新增古代桥梁与古代重型桥梁，重力飞船、任务、AI、UI 各有修复。</p>
-        <div class="card-foot"><time datetime="2026-06-08">2026-06-08</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.107.0.html" data-game="sts2" data-key="0.107.0 beta 更新 势不可当 紧追不放 巨镰 故障机器人 动画 beta更新" data-date="2026-06-05" data-ver="0.107.0">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">更新日志</span></div>
-        <p class="card-ver">0.107.0</p>
-        <h3 class="card-title">beta 更新</h3>
-        <p class="card-desc">测试分支并入主线前的最后一版。数值小调，势不可当、紧追不放、巨镰加强，加上故障机器人的新动画。</p>
-        <div class="card-foot"><time datetime="2026-06-05">2026-06-05</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-bugfix-0530.html" data-game="sts2" data-key="5月 bug 修复 手柄 导航 linux 崩溃 多人模式 主线 测试分支 bug修复" data-date="2026-05-30" data-ver="05-30">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">Bug 修复</span></div>
-        <p class="card-ver">5 月汇总</p>
-        <h3 class="card-title">Bug 修复合集</h3>
-        <p class="card-desc">测试分支的修复批量同步到主线，通用问题、手柄导航、Linux 崩溃、多人模式都在里面。</p>
-        <div class="card-foot"><time datetime="2026-05-30">2026-05-30</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.106.1.html" data-game="sts2" data-key="0.106.1 小更新 永世沙漏 热修 凋萎 状态牌 升级 保留 手牌" data-date="2026-05-23" data-ver="0.106.1">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">热修</span></div>
-        <p class="card-ver">0.106.1</p>
-        <h3 class="card-title">小更新</h3>
-        <p class="card-desc">永世沙漏的热修。凋萎状态牌不许升级，带保留效果卡在手牌里的问题也修了。</p>
-        <div class="card-foot"><time datetime="2026-05-23">2026-05-23</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-bugfix-0523.html" data-game="sts2" data-key="0523 0.106.1 bug 修复 手柄 导航 linux 崩溃 启动 设置 保存 药水 遗物 敌人 事件 先古之民 多人模式 每日挑战 商店 bug修复" data-date="2026-05-23" data-ver="0.106.1">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">Bug 修复</span></div>
-        <p class="card-ver">0.106.1</p>
-        <h3 class="card-title">Bug 修复</h3>
-        <p class="card-desc">六十多条，从启动时设置保存、滨死生物能力崩溃，到手柄瞄准与卡堆界面的冲突、商店和休息处的导航，Linux 音频与 ICU 崩溃一并处理。</p>
-        <div class="card-foot"><time datetime="2026-05-23">2026-05-23</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.106.html" data-game="sts2" data-key="0.106.0 beta 更新 感染棱柱 鬼祟珊瑚群 永世沙漏 boss 敌人 平衡 beta更新" data-date="2026-05-22" data-ver="0.106.0">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">更新日志</span></div>
-        <p class="card-ver">0.106.0</p>
-        <h3 class="card-title">beta 更新</h3>
-        <p class="card-desc">一版以敌人为主的平衡。感染棱柱重做，鬼祟珊瑚群继续调，新 Boss 永世沙漏也动了。</p>
-        <div class="card-foot"><time datetime="2026-05-22">2026-05-22</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.105.1.html" data-game="sts2" data-key="0.105.1 beta 热修 永世沙漏 仪式兽 多人模式 状态分歧 boss 图标" data-date="2026-05-09" data-ver="0.105.1">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">热修</span></div>
-        <p class="card-ver">0.105.1</p>
-        <h3 class="card-title">beta 热修</h3>
-        <p class="card-desc">永世沙漏、仪式兽和多人模式状态分歧的快速处理，Boss 图标顺手换了。</p>
-        <div class="card-foot"><time datetime="2026-05-09">2026-05-09</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.105.0.html" data-game="sts2" data-key="0.105.0 beta 更新 怪物图鉴 门扉缔造者 永世沙漏 储君 故障机器人 先古之民 beta更新" data-date="2026-05-08" data-ver="0.105.0">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">更新日志</span></div>
-        <p class="card-ver">0.105.0</p>
-        <h3 class="card-title">beta 更新</h3>
-        <p class="card-desc">怪物图鉴首次登场，门扉缔造者退场、永世沙漏接棒；储君、故障机器人、敌人和先古之民一起调。</p>
-        <div class="card-foot"><time datetime="2026-05-08">2026-05-08</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.104.0.html" data-game="sts2" data-key="0.104.0 beta 更新 徽章 进阶难度 门扉缔造者 重做 崩溃 反馈 beta更新" data-date="2026-04-24" data-ver="0.104.0">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">更新日志</span></div>
-        <p class="card-ver">0.104.0</p>
-        <h3 class="card-title">beta 更新</h3>
-        <p class="card-desc">徽章系统开始铺路，进阶难度和门扉缔造者继续观察，几张牌重做，反馈失败的提示与崩溃修复都补上。</p>
-        <div class="card-foot"><time datetime="2026-04-24">2026-04-24</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.103.2.html" data-game="sts2" data-key="0.103.2 重大更新 主线 0.100.0 0.103.1 测试分支 合并" data-date="2026-04-17" data-ver="0.103.2">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag tag-hot">重大更新</span></div>
-        <p class="card-ver">0.103.2</p>
-        <h3 class="card-title">第一次主线大更新</h3>
-        <p class="card-desc">把 0.100.0 到 0.103.1 测试分支的改动、平衡和修复全并进主线。</p>
-        <div class="card-foot"><time datetime="2026-04-17">2026-04-17</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.103.1.html" data-game="sts2" data-key="0.103.1 beta 热修 休息处 升级 崩溃 历史记录 软锁 涅奥 遗物 多人模式" data-date="2026-04-16" data-ver="0.103.1">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">热修</span></div>
-        <p class="card-ver">0.103.1</p>
-        <h3 class="card-title">beta 热修</h3>
-        <p class="card-desc">休息处升级、进房间崩溃、旧版本历史记录软锁，还有涅奥遗物在多人模式里的状态分歧。</p>
-        <div class="card-foot"><time datetime="2026-04-16">2026-04-16</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.103.0.html" data-game="sts2" data-key="0.103.0 beta 更新 每日排行榜 好友 徽章 涅奥 遗物 铁甲战士 beta更新" data-date="2026-04-10" data-ver="0.103.0">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">更新日志</span></div>
-        <p class="card-ver">0.103.0</p>
-        <h3 class="card-title">beta 更新</h3>
-        <p class="card-desc">每日排行榜改成好友分数优先，按胜负、徽章和通关时间排；新增涅奥遗物和铁甲战士的回复牌。</p>
-        <div class="card-foot"><time datetime="2026-04-10">2026-04-10</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.102.0.html" data-game="sts2" data-key="0.102.0 beta 更新 徽章 进阶6 墨之刃 预借时间 门扉缔造者 抓握 回合 beta更新" data-date="2026-04-03" data-ver="0.102.0">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">更新日志</span></div>
-        <p class="card-ver">0.102.0</p>
-        <h3 class="card-title">beta 更新</h3>
-        <p class="card-desc">徽章的底层结构先搭起来，进阶 6、墨之刃、预借时间重做，门扉缔造者的抓握回合也改了。</p>
-        <div class="card-foot"><time datetime="2026-04-03">2026-04-03</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.101.0.html" data-game="sts2" data-key="0.101.0 beta 更新 开发者说明 回调 门扉缔造者 地图生成 敌人 遗物 稀有度 beta更新" data-date="2026-03-27" data-ver="0.101.0">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">更新日志</span></div>
-        <p class="card-ver">0.101.0</p>
-        <h3 class="card-title">beta 更新</h3>
-        <p class="card-desc">带开发者说明的实验版，回调几处改动，门扉缔造者继续重做，地图生成、敌人和遗物稀有度跟着调。</p>
-        <div class="card-foot"><time datetime="2026-03-27">2026-03-27</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.100.0.html" data-game="sts2" data-key="0.100.0 beta 更新 无限循环 恐惧模式 废弃卡牌 重做 发售 beta更新" data-date="2026-03-20" data-ver="0.100.0">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">更新日志</span></div>
-        <p class="card-ver">0.100.0</p>
-        <h3 class="card-title">beta 更新</h3>
-        <p class="card-desc">发售后的第一轮测试大补丁。目标是把无限循环压下去，恐惧模式、废弃卡牌占位和多项角色敌人重做一起上。</p>
-        <div class="card-foot"><time datetime="2026-03-20">2026-03-20</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.99.1.html" data-game="sts2" data-key="0.99.1 主线 更新 生命值上限 美术 mod 结构 软锁 beta热修" data-date="2026-03-18" data-ver="0.99.1">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">主线更新</span></div>
-        <p class="card-ver">0.99.1</p>
-        <h3 class="card-title">主线更新</h3>
-        <p class="card-desc">0.99 beta 与 0.99.1 热修推到主线，包含生命值上限、美术补齐、Mod 结构调整和几处软锁修复。</p>
-        <div class="card-foot"><time datetime="2026-03-18">2026-03-18</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.99.1-beta-hotfix.html" data-game="sts2" data-key="0.99.1 beta 热修 多人模式 自损 死亡 建筑师 事件 软锁 测试分支" data-date="2026-03-14" data-ver="0.99.1-b">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">热修</span></div>
-        <p class="card-ver">0.99.1 beta</p>
-        <h3 class="card-title">beta 热修</h3>
-        <p class="card-desc">测试分支的快速处理。多人模式自损死亡和建筑师事件的结算软锁修掉了。</p>
-        <div class="card-foot"><time datetime="2026-03-14">2026-03-14</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.99.html" data-game="sts2" data-key="0.99 beta 更新 生命值上限 卡牌美术 语言修复 mod 结构 测试分支 beta更新" data-date="2026-03-13" data-ver="0.99">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">更新日志</span></div>
-        <p class="card-ver">0.99</p>
-        <h3 class="card-title">beta 更新</h3>
-        <p class="card-desc">第一条公开测试分支补丁。生命值上限、卡牌美术、语言修复、Mod 结构重做，多人模式修复占大头。</p>
-        <div class="card-foot"><time datetime="2026-03-13">2026-03-13</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.98.3.html" data-game="sts2" data-key="0.98.3 热修 时间线 界面 软锁 卡住" data-date="2026-03-11" data-ver="0.98.3">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">热修</span></div>
-        <p class="card-ver">0.98.3</p>
-        <h3 class="card-title">热修</h3>
-        <p class="card-desc">小补丁，继续处理卡在时间线界面的软锁。</p>
-        <div class="card-foot"><time datetime="2026-03-11">2026-03-11</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.98.2.html" data-game="sts2" data-key="0.98.2 热修 启动 黑屏 低语耳环 奥斯提 多人 时间线 解锁 翻译" data-date="2026-03-07" data-ver="0.98.2">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">热修</span></div>
-        <p class="card-ver">0.98.2</p>
-        <h3 class="card-title">热修</h3>
-        <p class="card-desc">发售次日。启动黑屏、低语耳环与奥斯提的互动、多人与时间线解锁、翻译格式。</p>
-        <div class="card-foot"><time datetime="2026-03-07">2026-03-07</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
-      <a class="card" href="patch-0.98.1.html" data-game="sts2" data-key="0.98.1 热修 发售 多人模式 断线 快速出牌 崩溃 多语言 文本" data-date="2026-03-06" data-ver="0.98.1">
-        <span class="card-edge" aria-hidden="true"></span>
-        <div class="card-tags"><span class="tag tag-game">杀戮尖塔2</span><span class="tag">热修</span></div>
-        <p class="card-ver">0.98.1</p>
-        <h3 class="card-title">热修</h3>
-        <p class="card-desc">发售当天。多人模式断线后开不了新局、快速出牌崩溃、多语言文本崩溃。</p>
-        <div class="card-foot"><time datetime="2026-03-06">2026-03-06</time><span class="card-go" aria-hidden="true">→</span></div>
-      </a>
-
+    <div class="search-meta" id="searchMeta" hidden>
+      <span id="searchHint" aria-live="polite"></span>
+      <button id="retrySearch" type="button" hidden>重新加载全文</button>
+      <button id="copySearch" type="button">复制检索链接</button>
+    </div>
+    <div class="grid" id="grid" data-index="assets/archive.js?v=cf2b4f8700">
+      <div class="record">
+        <a class="card" href="patch-0.110.0.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.110.0 beta 更新 蜃景 创世之柱 回滚 键盘 卡牌重做 beta更新" data-date="2026-07-31" data-ver="0.110.0">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">更新日志</span>
+          </div>
+          <p class="card-ver">0.110.0</p>
+          <h3 class="card-title">beta 更新</h3>
+          <p class="card-desc">蜃景和创世之柱先回滚再重调，纯键盘操作上线，一批卡牌重做，角色形态特效与新卡图一起进。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-07-31">2026-07-31</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.109.1.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.109.1 beta 热修 繁体中文 翻译 复数求值 热修" data-date="2026-07-25" data-ver="0.109.1">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">热修</span>
+          </div>
+          <p class="card-ver">0.109.1</p>
+          <h3 class="card-title">beta 热修</h3>
+          <p class="card-desc">给繁中玩家同步修正后的翻译，顺手修掉损坏的复数求值。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-07-25">2026-07-25</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.109.0.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.109.0 beta 更新 占卜杖 涅奥的献祭 遗物 任务卡 药水 繁体中文 beta更新" data-date="2026-07-17" data-ver="0.109.0">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">更新日志</span>
+          </div>
+          <p class="card-ver">0.109.0</p>
+          <h3 class="card-title">beta 更新</h3>
+          <p class="card-desc">占卜杖和涅奥的献祭两件遗物，各带专属任务卡与药水；卡牌重做一批，繁中翻译开始接入。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-07-17">2026-07-17</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.108.0.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.108.0 beta 更新 平衡 多人模式 卡牌 永世沙漏 动画 mod 存档 怪物图鉴 beta更新" data-date="2026-07-03" data-ver="0.108.0">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">更新日志</span>
+          </div>
+          <p class="card-ver">0.108.0</p>
+          <h3 class="card-title">beta 更新</h3>
+          <p class="card-desc">平衡与修复拉满，多人模式塞进一大波新卡，永世沙漏配了动画，Mod 存档和版本不匹配一并处理。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-07-03">2026-07-03</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.107.1.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.107.1 重大更新 rng 创意工坊 怪物图鉴 永世沙漏 门扉缔造者 主线" data-date="2026-06-19" data-ver="0.107.1">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag tag-hot">重大更新</span>
+          </div>
+          <p class="card-ver">0.107.1</p>
+          <h3 class="card-title">第二次主线大更新</h3>
+          <p class="card-desc">RNG 重做、Steam 创意工坊和怪物图鉴上线，永世沙漏替下门扉缔造者，0.104 到 0.107 的改动一起并入。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-06-19">2026-06-19</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="rimworld-1.6.4850.html" data-game="rim" data-alias="RimWorld 边缘世界 环世界" data-key="边缘世界 rimworld 1.6.4850 重型桥梁 胚胎 重力飞船 桥梁 修复" data-date="2026-06-08" data-ver="1.6.4850">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game tag-rim">边缘世界</span>
+            <span class="tag">更新日志</span>
+          </div>
+          <p class="card-ver">1.6.4850</p>
+          <h3 class="card-title">边缘世界更新</h3>
+          <p class="card-desc">重型桥梁不再被爆炸拆掉，胚胎能禁止搬运，新增古代桥梁与古代重型桥梁，重力飞船、任务、AI、UI 各有修复。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-06-08">2026-06-08</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.107.0.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.107.0 beta 更新 势不可当 紧追不放 巨镰 故障机器人 动画 beta更新" data-date="2026-06-05" data-ver="0.107.0">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">更新日志</span>
+          </div>
+          <p class="card-ver">0.107.0</p>
+          <h3 class="card-title">beta 更新</h3>
+          <p class="card-desc">测试分支并入主线前的最后一版。数值小调，势不可当、紧追不放、巨镰加强，加上故障机器人的新动画。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-06-05">2026-06-05</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-bugfix-0530.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="5月 bug 修复 手柄 导航 linux 崩溃 多人模式 主线 测试分支 bug修复" data-date="2026-05-30" data-ver="05-30">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">Bug 修复</span>
+          </div>
+          <p class="card-ver">5 月汇总</p>
+          <h3 class="card-title">Bug 修复合集</h3>
+          <p class="card-desc">测试分支的修复批量同步到主线，通用问题、手柄导航、Linux 崩溃、多人模式都在里面。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-05-30">2026-05-30</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.106.1.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.106.1 小更新 永世沙漏 热修 凋萎 状态牌 升级 保留 手牌" data-date="2026-05-23" data-ver="0.106.1">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">热修</span>
+          </div>
+          <p class="card-ver">0.106.1</p>
+          <h3 class="card-title">小更新</h3>
+          <p class="card-desc">永世沙漏的热修。凋萎状态牌不许升级，带保留效果卡在手牌里的问题也修了。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-05-23">2026-05-23</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-bugfix-0523.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0523 0.106.1 bug 修复 手柄 导航 linux 崩溃 启动 设置 保存 药水 遗物 敌人 事件 先古之民 多人模式 每日挑战 商店 bug修复" data-date="2026-05-23" data-ver="0.106.1">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">Bug 修复</span>
+          </div>
+          <p class="card-ver">0.106.1</p>
+          <h3 class="card-title">Bug 修复</h3>
+          <p class="card-desc">六十多条，从启动时设置保存、濒死生物能力崩溃，到手柄瞄准与卡堆界面的冲突、商店和休息处的导航，Linux 音频与 ICU 崩溃一并处理。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-05-23">2026-05-23</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.106.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.106.0 beta 更新 感染棱柱 鬼祟珊瑚群 永世沙漏 boss 敌人 平衡 beta更新" data-date="2026-05-22" data-ver="0.106.0">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">更新日志</span>
+          </div>
+          <p class="card-ver">0.106.0</p>
+          <h3 class="card-title">beta 更新</h3>
+          <p class="card-desc">一版以敌人为主的平衡。感染棱柱重做，鬼祟珊瑚群继续调，新 Boss 永世沙漏也动了。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-05-22">2026-05-22</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.105.1.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.105.1 beta 热修 永世沙漏 仪式兽 多人模式 状态分歧 boss 图标" data-date="2026-05-09" data-ver="0.105.1">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">热修</span>
+          </div>
+          <p class="card-ver">0.105.1</p>
+          <h3 class="card-title">beta 热修</h3>
+          <p class="card-desc">永世沙漏、仪式兽和多人模式状态分歧的快速处理，Boss 图标顺手换了。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-05-09">2026-05-09</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.105.0.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.105.0 beta 更新 怪物图鉴 门扉缔造者 永世沙漏 储君 故障机器人 先古之民 beta更新" data-date="2026-05-08" data-ver="0.105.0">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">更新日志</span>
+          </div>
+          <p class="card-ver">0.105.0</p>
+          <h3 class="card-title">beta 更新</h3>
+          <p class="card-desc">怪物图鉴首次登场，门扉缔造者退场、永世沙漏接棒；储君、故障机器人、敌人和先古之民一起调。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-05-08">2026-05-08</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.104.0.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.104.0 beta 更新 徽章 进阶难度 门扉缔造者 重做 崩溃 反馈 beta更新" data-date="2026-04-24" data-ver="0.104.0">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">更新日志</span>
+          </div>
+          <p class="card-ver">0.104.0</p>
+          <h3 class="card-title">beta 更新</h3>
+          <p class="card-desc">徽章系统开始铺路，进阶难度和门扉缔造者继续观察，几张牌重做，反馈失败的提示与崩溃修复都补上。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-04-24">2026-04-24</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.103.2.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.103.2 重大更新 主线 0.100.0 0.103.1 测试分支 合并" data-date="2026-04-17" data-ver="0.103.2">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag tag-hot">重大更新</span>
+          </div>
+          <p class="card-ver">0.103.2</p>
+          <h3 class="card-title">第一次主线大更新</h3>
+          <p class="card-desc">把 0.100.0 到 0.103.1 测试分支的改动、平衡和修复全并进主线。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-04-17">2026-04-17</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.103.1.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.103.1 beta 热修 休息处 升级 崩溃 历史记录 软锁 涅奥 遗物 多人模式" data-date="2026-04-16" data-ver="0.103.1">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">热修</span>
+          </div>
+          <p class="card-ver">0.103.1</p>
+          <h3 class="card-title">beta 热修</h3>
+          <p class="card-desc">休息处升级、进房间崩溃、旧版本历史记录软锁，还有涅奥遗物在多人模式里的状态分歧。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-04-16">2026-04-16</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.103.0.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.103.0 beta 更新 每日排行榜 好友 徽章 涅奥 遗物 铁甲战士 beta更新" data-date="2026-04-10" data-ver="0.103.0">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">更新日志</span>
+          </div>
+          <p class="card-ver">0.103.0</p>
+          <h3 class="card-title">beta 更新</h3>
+          <p class="card-desc">每日排行榜改成好友分数优先，按胜负、徽章和通关时间排；新增涅奥遗物和铁甲战士的回复牌。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-04-10">2026-04-10</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.102.0.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.102.0 beta 更新 徽章 进阶6 墨之刃 预借时间 门扉缔造者 抓握 回合 beta更新" data-date="2026-04-03" data-ver="0.102.0">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">更新日志</span>
+          </div>
+          <p class="card-ver">0.102.0</p>
+          <h3 class="card-title">beta 更新</h3>
+          <p class="card-desc">徽章的底层结构先搭起来，进阶 6、墨之刃、预借时间重做，门扉缔造者的抓握回合也改了。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-04-03">2026-04-03</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.101.0.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.101.0 beta 更新 开发者说明 回调 门扉缔造者 地图生成 敌人 遗物 稀有度 beta更新" data-date="2026-03-27" data-ver="0.101.0">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">更新日志</span>
+          </div>
+          <p class="card-ver">0.101.0</p>
+          <h3 class="card-title">beta 更新</h3>
+          <p class="card-desc">带开发者说明的实验版，回调几处改动，门扉缔造者继续重做，地图生成、敌人和遗物稀有度跟着调。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-03-27">2026-03-27</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.100.0.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.100.0 beta 更新 无限循环 恐惧模式 废弃卡牌 重做 发售 beta更新" data-date="2026-03-20" data-ver="0.100.0">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">更新日志</span>
+          </div>
+          <p class="card-ver">0.100.0</p>
+          <h3 class="card-title">beta 更新</h3>
+          <p class="card-desc">发售后的第一轮测试大补丁。目标是把无限循环压下去，恐惧模式、废弃卡牌占位和多项角色敌人重做一起上。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-03-20">2026-03-20</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.99.1.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.99.1 主线 更新 生命值上限 美术 mod 结构 软锁 主线更新" data-date="2026-03-18" data-ver="0.99.1">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">主线更新</span>
+          </div>
+          <p class="card-ver">0.99.1</p>
+          <h3 class="card-title">主线更新</h3>
+          <p class="card-desc">0.99 beta 与 0.99.1 热修推到主线，包含生命值上限、美术补齐、Mod 结构调整和几处软锁修复。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-03-18">2026-03-18</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.99.1-beta-hotfix.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.99.1 beta 热修 多人模式 自损 死亡 建筑师 事件 软锁 测试分支" data-date="2026-03-14" data-ver="0.99.1-b">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">热修</span>
+          </div>
+          <p class="card-ver">0.99.1 beta</p>
+          <h3 class="card-title">beta 热修</h3>
+          <p class="card-desc">测试分支的快速处理。多人模式自损死亡和建筑师事件的结算软锁修掉了。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-03-14">2026-03-14</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.99.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.99 beta 更新 生命值上限 卡牌美术 语言修复 mod 结构 测试分支 beta更新" data-date="2026-03-13" data-ver="0.99">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">更新日志</span>
+          </div>
+          <p class="card-ver">0.99</p>
+          <h3 class="card-title">beta 更新</h3>
+          <p class="card-desc">第一条公开测试分支补丁。生命值上限、卡牌美术、语言修复、Mod 结构重做，多人模式修复占大头。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-03-13">2026-03-13</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.98.3.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.98.3 热修 时间线 界面 软锁 卡住" data-date="2026-03-11" data-ver="0.98.3">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">热修</span>
+          </div>
+          <p class="card-ver">0.98.3</p>
+          <h3 class="card-title">热修</h3>
+          <p class="card-desc">小补丁，继续处理卡在时间线界面的软锁。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-03-11">2026-03-11</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.98.2.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.98.2 热修 启动 黑屏 低语耳环 奥斯提 多人 时间线 解锁 翻译" data-date="2026-03-07" data-ver="0.98.2">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">热修</span>
+          </div>
+          <p class="card-ver">0.98.2</p>
+          <h3 class="card-title">热修</h3>
+          <p class="card-desc">发售次日。启动黑屏、低语耳环与奥斯提的互动、多人与时间线解锁、翻译格式。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-03-07">2026-03-07</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
+      <div class="record">
+        <a class="card" href="patch-0.98.1.html" data-game="sts2" data-alias="STS2 杀戮尖塔2 Slay the Spire 2" data-key="0.98.1 热修 发售 多人模式 断线 快速出牌 崩溃 多语言 文本" data-date="2026-03-06" data-ver="0.98.1">
+          <span class="card-edge" aria-hidden="true"></span>
+          <div class="card-tags">
+            <span class="tag tag-game">杀戮尖塔2</span>
+            <span class="tag">热修</span>
+          </div>
+          <p class="card-ver">0.98.1</p>
+          <h3 class="card-title">热修</h3>
+          <p class="card-desc">发售当天。多人模式断线后开不了新局、快速出牌崩溃、多语言文本崩溃。</p>
+          <div class="card-hit" hidden></div>
+          <div class="card-foot"><time datetime="2026-03-06">2026-03-06</time><span class="card-go" aria-hidden="true">→</span></div>
+        </a>
+      </div>
     </div>
 
     <p class="empty" id="empty" hidden>
@@ -386,12 +504,13 @@
     <div class="about-inner">
       <h2 class="section-title">关于</h2>
       <div class="about-body">
-        <p>这里收着《杀戮尖塔2》和《边缘世界》的更新日志中文版。游戏发一次更新，我就把英文日志逐条对成中文放上来，按版本号排好，方便自己回头看，也方便别人查某一版到底改了什么。</p>
-        <p>译法上尽量贴近官方用词，卡名、遗物名、状态名沿用游戏里的叫法。哪里翻得别扭，欢迎到 GitHub 上告诉我。</p>
+        <p>这里收着《杀戮尖塔2》和《边缘世界》的更新日志中文版。游戏发一次更新，我就把英文日志逐条对成中文放上来，按发布日期排好，方便自己回头看，也方便别人查某一版到底改了什么。</p>
+        <p>译法上尽量贴近官方用词，卡名、遗物名、状态名沿用游戏里的叫法。哪里翻得别扭，欢迎到 <a href="https://github.com/xma1Soap/xma1Soap.github.io/issues" target="_blank" rel="noopener">GitHub</a> 上告诉我。</p>
       </div>
       <ul class="about-links">
         <li><a href="https://github.com/xma1Soap" target="_blank" rel="noopener">GitHub<span class="out" aria-hidden="true">↗</span></a></li>
-        <li><a href="STS2翻译对照表.md">STS2 翻译对照表</a></li>
+        <li><a href="glossary.html">STS2 中英对照表</a></li>
+        <li><a href="STS2翻译对照表.md" download>下载 Markdown 原文</a></li>
         <li><a href="https://xma1soap.github.io/destiny-start/" target="_blank" rel="noopener">Destiny Start<span class="out" aria-hidden="true">↗</span></a></li>
       </ul>
     </div>
@@ -408,10 +527,10 @@
     <span class="footer-tail">静态 HTML，没有框架</span>
   </div>
 </footer>
-
-<script src="assets/app.js" defer></script>
-<script src="assets/ambient.js" defer></script>
-<script src="assets/motion.js" defer></script>
-<script src="assets/transit.js" defer></script>
+<script src="assets/common.js?v=b229857ac6" defer></script>
+<script src="assets/app.js?v=ce48afd35c" defer></script>
+<script src="assets/ambient.js?v=fe68b7b94b" defer></script>
+<script src="assets/motion.js?v=8ed513dbf8" defer></script>
+<script src="assets/transit.js?v=133b0cccad" defer></script>
 </body>
 </html>

@@ -1,0 +1,42 @@
+{% extends 'reader.html' %}
+{% block reader %}
+<main id="post" class="glossary">
+  <div class="hero-tag">Slay the Spire 2</div>
+  <h1>杀戮尖塔2 · 中英对照表</h1>
+  <div class="gloss-meta">
+    <span>{{ tables|length }} 类 · {{ total }} 条</span>
+    <a href="{{ glossary }}" download>下载 Markdown 原文 ↗</a>
+  </div>
+  <details class="gloss-source">
+    <summary>数据来源与收录说明</summary>
+    {% for line in notes %}
+    <p>{{ line }}</p>
+    {% endfor %}
+  </details>
+  <div class="gloss-bar">
+    <input type="search" id="glossQuery" aria-label="搜索中文、英文或 Wiki ID" placeholder="搜中文、英文或 Wiki ID" maxlength="100" autocomplete="off" spellcheck="false">
+    <select id="glossCategory" aria-label="筛选类别">
+      <option value="">全部类别</option>
+      {% for table in tables %}
+      <option value="{{ loop.index }}">{{ table.label.split('（')[0] }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <p class="gloss-count" id="glossCount" role="status">共 {{ total }} 条 · 点中文名查看相关补丁</p>
+  {% for table in tables %}
+  <section class="gloss-table" data-category="{{ loop.index }}">
+    <h2 id="group-{{ loop.index }}">{{ table.label }} <span>{{ table.rows|length }}</span></h2>
+    <div class="table-scroll" role="region" aria-labelledby="group-{{ loop.index }}" tabindex="0">
+      <table>
+        <thead><tr>{% for col in table.cols %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for row in table.rows %}
+        <tr>{% for item in row %}<td>{% if loop.index0 == table.zh and item %}<a href="index.html?game=sts2&amp;q={{ item|urlencode }}#archive">{{ item }}</a>{% else %}{{ item }}{% endif %}</td>{% endfor %}</tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endfor %}
+</main>
+{% endblock %}

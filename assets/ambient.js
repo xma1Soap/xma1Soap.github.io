@@ -125,7 +125,7 @@
   }
 
   function start() {
-    if (running || !inView || document.hidden) return;
+    if (running || !inView || document.hidden || mqReduce.matches) return;
     running = true;
     last = 0;
     raf = requestAnimationFrame(loop);
@@ -139,6 +139,9 @@
 
   sprite = makeSprite();
   resize();
+  new MutationObserver(function () {
+    if (mqReduce.matches) drawStatic();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   /* 减少动效：只保留一帧静态光尘，不跑 rAF */
   if (!mqReduce.matches) start();
 

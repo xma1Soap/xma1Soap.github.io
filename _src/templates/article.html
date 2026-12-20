@@ -1,0 +1,49 @@
+{% extends 'reader.html' %}
+{% block reader %}
+<main class="post-shell">
+  <aside class="rail" id="railMobile" aria-label="按游戏查看全部补丁">
+    <p class="rail-title">全部补丁<b>{{ posts|length }}</b></p>
+    <button class="rail-toggle" type="button" id="railToggle" aria-expanded="false" aria-controls="railBody">
+      <span class="rail-toggle-label">全部补丁</span>
+      <em>{{ posts|length }} 篇</em>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="rail-body" id="railBody">
+      <div class="rail-inner">
+        <div class="rail-scroll">
+          {% for game, group in groups.items() if group %}
+          <div class="rail-group">
+            <p class="rail-group-title">{{ games[game].name }}</p>
+            {% for p in group %}
+            <a class="rail-link{% if p.file == post.file %} is-current{% endif %}" href="{{ p.file }}"{% if p.file == post.file %} aria-current="page"{% endif %}><em>{{ p.version }}</em><span>{{ p.title }}</span></a>
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </aside>
+  <article class="post" id="post" data-file="{{ post.file }}" data-game="{{ post.game }}">
+    <section class="hero">
+      <div class="hero-tag">{{ games[post.game].en }}</div>
+      <h1>{{ post.heading }}</h1>
+      {% if post.subtitle %}
+      <p class="subtitle">{{ post.subtitle }}</p>
+      {% endif %}
+      <div class="meta"><time datetime="{{ post.date }}">{{ post.date }}</time><span>·</span><span>{{ post.byline }}</span></div>
+    </section>
+    {{ post.body }}
+    <nav class="post-nav" aria-label="同一游戏的相邻版本">
+      {% if newer %}
+      <a class="pn prev" href="{{ newer.file }}"><i>更新一版</i><b>{{ newer.version }} · {{ newer.title }}</b></a>
+      {% endif %}
+      {% if older %}
+      <a class="pn next" href="{{ older.file }}"><i>更早一版</i><b>{{ older.version }} · {{ older.title }}</b></a>
+      {% endif %}
+      {% if not (older or newer) %}
+      <a class="pn prev" href="index.html#archive"><i>{{ games[post.game].name }} · 已收录 1 篇</i><b>查看全部补丁</b></a>
+      {% endif %}
+    </nav>
+  </article>
+</main>
+{% endblock %}
